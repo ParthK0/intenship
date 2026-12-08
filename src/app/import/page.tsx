@@ -11,9 +11,14 @@ import {
   RefreshCw,
   ArrowRight,
   ShieldCheck,
+  Sparkles,
+  Copy,
+  Check,
 } from 'lucide-react';
 import type { ImportPreviewResult } from '@/lib/importer';
 import type { DuplicateResolutionAction } from '@/app/api/import/confirm/route';
+import { buildChatGptResearchPrompt, type DailyQuotaItem } from '@/lib/chatgptPrompt';
+import { getLocalDateString } from '@/lib/dates';
 import { CategoryBadge } from '@/components/StatusBadge';
 
 interface ImportBatchRecord {
@@ -30,6 +35,14 @@ interface ImportBatchRecord {
   createdAt: string;
 }
 
+interface QuotaResponse {
+  date: string;
+  quotas: DailyQuotaItem[];
+  totalAddedToday: number;
+  totalTargetToday: number;
+  excludeCompanies: string[];
+}
+
 export default function ImportPage() {
   const [file, setFile] = useState<File | null>(null);
   const [companiesSheet, setCompaniesSheet] = useState<string>('');
@@ -42,14 +55,30 @@ export default function ImportPage() {
   const [committedBatch, setCommittedBatch] = useState<ImportBatchRecord | null>(null);
   const [batches, setBatches] = useState<ImportBatchRecord[]>([]);
 
+  // Daily Quota & ChatGPT Prompt Helper
+  const [quotaData, setQuotaData] = useState<QuotaResponse | null>(null);
+  const [targetRolesInput, setTargetRolesInput] = useState(
+    'Software Engineering Intern / Backend / AI Engineering Intern'
+  );
+  const [includeExclusions, setIncludeExclusions] = useState(true);
+  const [copiedPrompt, setCopiedPrompt] = useState(false);
+
   async function loadBatches() {
     const res = await fetch('/api/import/batches');
     const json = await res.json();
     setBatches(json.batches || []);
   }
 
+  async function loadQuota() {
+    const today = getLocalDateString();
+    const res = await fetch(`/api/research/daily-quota?date=${today}`);
+    const json = await res.json();
+    setQuotaData(json);
+  }
+
   useEffect(() => {
     loadBatches();
+    loadQuota();
   }, []);
 
   async function runPreview(
@@ -95,8 +124,25 @@ export default function ImportPage() {
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const chosen = e.target.files?.[0];
     if (!chosen) return;
+    if (chosen.size > 4.2 * 1024 * 1024) {
+      setError('File exceeds ~4.2 MB Vercel upload limit. Split into smaller batches.');
+      return;
+    }
     setFile(chosen);
     runPreview(chosen);
+  }
+
+  async function handleCopyChatGptPrompt() {
+    if (!quotaData) return;
+    const prompt = buildChatGptResearchPrompt({
+      today: quotaData.date,
+      quotas: quotaData.quotas,
+      excludeCompanies: includeExclusions ? quotaData.excludeCompanies : [],
+      targetRoles: targetRolesInput,
+    });
+    await navigator.clipboard.writeText(prompt);
+    setCopiedPrompt(true);
+    setTimeout(() => setCopiedPrompt(false), 2500);
   }
 
   function downloadErrorReport(format: 'csv' | 'json') {
@@ -149,6 +195,7 @@ export default function ImportPage() {
       } else {
         setCommittedBatch(json.batch);
         await loadBatches();
+        await loadQuota();
         await runPreview(file, companiesSheet, activitiesSheet);
         setCommittedBatch(json.batch);
       }
@@ -161,12 +208,84 @@ export default function ImportPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold text-slate-100">Excel Workbook Importer</h1>
-        <p className="text-sm text-slate-400">
-          Upload an <code className="font-mono text-xs text-slate-300">.xlsx</code> file matching the canonical template. Preview validation, categorisation, and duplicate matches before writing to the database.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold text-slate-100">Excel Workbook Importer</h1>
+          <p className="text-sm text-slate-400">
+            Upload your ChatGPT <code className="font-mono text-xs text-slate-300">.xlsx</code> batch. Preview validation, categorisation, and duplicate matches before writing to the database.
+          </p>
+        </div>
+        <a
+          href="/api/template"
+          className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+        >
+          <Download className="h-3.5 w-3.5 text-indigo-400" />
+          Download Blank Template (.xlsx)
+        </a>
       </div>
+
+      {/* Daily Research Quota & ChatGPT Prompt Helper */}
+      {quotaData && (
+        <section className="rounded-lg border border-slate-800 bg-slate-900 p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-100">
+                Daily ChatGPT Research Quota ({quotaData.totalAddedToday}/{quotaData.totalTargetToday} added on {quotaData.date})
+              </h2>
+              <p className="text-xs text-slate-400">
+                Tracks up to 5 new companies per category added today and builds an exact prompt for ChatGPT.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopyChatGptPrompt}
+              className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500"
+            >
+              {copiedPrompt ? <Check className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5" />}
+              {copiedPrompt ? 'Copied ChatGPT Prompt' : 'Copy ChatGPT Research Prompt'}
+              {!copiedPrompt && <Copy className="h-3 w-3 opacity-80" />}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+            {quotaData.quotas.map((q) => {
+              const done = q.remaining === 0;
+              return (
+                <div
+                  key={q.code}
+                  className={`rounded-md border p-2.5 text-xs ${
+                    done
+                      ? 'border-emerald-800/80 bg-emerald-950/40'
+                      : 'border-slate-800 bg-slate-950/60'
+                  }`}
+                >
+                  <div className="font-mono text-[11px] text-slate-400">{q.code}</div>
+                  <div className="mt-1 text-base font-semibold text-slate-100">
+                    {q.countToday}/{q.target}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:items-center">
+            <input
+              value={targetRolesInput}
+              onChange={(e) => setTargetRolesInput(e.target.value)}
+              placeholder="Target roles for ChatGPT prompt..."
+              className="flex-1 rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500"
+            />
+            <label className="flex items-center gap-2 text-xs text-slate-300">
+              <input
+                type="checkbox"
+                checked={includeExclusions}
+                onChange={(e) => setIncludeExclusions(e.target.checked)}
+              />
+              Exclude {quotaData.excludeCompanies.length} already-tracked companies
+            </label>
+          </div>
+        </section>
+      )}
 
       {/* Step 1: Upload */}
       <section className="rounded-lg border border-slate-800 bg-slate-900 p-5">
@@ -429,6 +548,11 @@ export default function ImportPage() {
                         <option value="update_preserve_manual">
                           Update existing (preserve manual edits & outreach)
                         </option>
+                        {(dup.incoming.internshipRoleTitle || dup.incoming.jobUrl) && (
+                          <option value="add_job_opening">
+                            Add role as new JobOpening under existing company
+                          </option>
+                        )}
                         <option value="overwrite_all">
                           Overwrite existing non-empty fields
                         </option>

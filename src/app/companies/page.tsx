@@ -10,19 +10,37 @@ import {
   ArrowUpDown,
   Filter,
   AlertTriangle,
+  Link2,
+  Download,
 } from 'lucide-react';
-import type { CompanyRecord } from '@/types/crm';
+import type { CompanyRecord, LinkHealthEntry } from '@/types/crm';
 import { CATEGORY_DEFINITIONS, DROPDOWNS } from '@/lib/constants';
 import { getLocalDateString } from '@/lib/dates';
 import {
   CategoryBadge,
   InternshipStatusBadge,
-  OutreachStatusBadge,
-  PriorityBadge,
   SafeExternalLink,
 } from '@/components/StatusBadge';
 import { CompanyDetailDrawer } from '@/components/CompanyDetailDrawer';
 import { AddCompanyModal } from '@/components/AddCompanyModal';
+
+function LinkDot({ entry }: { entry?: LinkHealthEntry }) {
+  if (!entry) return null;
+  const color =
+    entry.status === 'ok'
+      ? 'bg-emerald-400'
+      : entry.status === 'redirect'
+      ? 'bg-sky-400'
+      : entry.status === 'blocked'
+      ? 'bg-amber-400'
+      : 'bg-rose-500';
+  return (
+    <span
+      className={`ml-1.5 inline-block h-2 w-2 rounded-full ${color}`}
+      title={entry.message}
+    />
+  );
+}
 
 function CompaniesContent() {
   const router = useRouter();
@@ -55,6 +73,14 @@ function CompaniesContent() {
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
+
+  // Bulk selection & inline edit state
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkPriority, setBulkPriority] = useState('');
+  const [bulkCategory, setBulkCategory] = useState('');
+  const [bulkOutreach, setBulkOutreach] = useState('');
+  const [bulkMessage, setBulkMessage] = useState<string | null>(null);
 
   useEffect(() => {
     setCategory(searchParams.get('category') || 'ALL');
@@ -119,9 +145,92 @@ function CompaniesContent() {
     router.replace(url);
   }
 
+  function toggleRowSelect(id: string) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function toggleSelectAll() {
+    if (selectedIds.size === companies.length && companies.length > 0) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(companies.map((c) => c.id)));
+    }
+  }
+
+  async function handleInlinePatch(
+    companyId: string,
+    updates: Record<string, unknown>
+  ) {
+    await fetch(`/api/companies/${companyId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...updates, _today: getLocalDateString() }),
+    });
+    await loadCompanies();
+  }
+
+  async function handleBulkApply() {
+    if (selectedIds.size === 0) return;
+    const updates: Record<string, string> = {};
+    if (bulkPriority) updates.priority = bulkPriority;
+    if (bulkCategory) updates.categoryCode = bulkCategory;
+    if (bulkOutreach) updates.outreachStatus = bulkOutreach;
+    if (Object.keys(updates).length === 0) return;
+
+    setBulkBusy(true);
+    setBulkMessage(null);
+    try {
+      const res = await fetch('/api/companies/bulk', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ids: Array.from(selectedIds),
+          updates,
+          _today: getLocalDateString(),
+        }),
+      });
+      const json = await res.json();
+      if (res.ok) {
+        setBulkMessage(`Updated ${json.updatedCount} selected company record(s).`);
+        setBulkPriority('');
+        setBulkCategory('');
+        setBulkOutreach('');
+        await loadCompanies();
+      }
+    } finally {
+      setBulkBusy(false);
+    }
+  }
+
+  async function handleBulkCheckLinks() {
+    if (selectedIds.size === 0) return;
+    setBulkBusy(true);
+    setBulkMessage(null);
+    try {
+      const res = await fetch('/api/companies/check-links-batch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids: Array.from(selectedIds).slice(0, 20) }),
+      });
+      const json = await res.json();
+      if (res.ok) {
+        setBulkMessage(`Checked public URLs for ${json.checkedCount} company record(s).`);
+        await loadCompanies();
+      }
+    } finally {
+      setBulkBusy(false);
+    }
+  }
+
   const activeCatMeta = CATEGORY_DEFINITIONS.find((c) => c.code === category);
   const filterSelectClass =
     'rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-100 focus:border-indigo-400 focus:outline-none';
+  const selectedParam = Array.from(selectedIds).join(',');
 
   return (
     <div className="space-y-4">
@@ -134,7 +243,7 @@ function CompaniesContent() {
           <p className="text-xs text-slate-400">
             {activeCatMeta
               ? `${activeCatMeta.geography} · Band: ${activeCatMeta.typicalEmployeeBand} · ${activeCatMeta.notes}`
-              : 'Search, filter, sort, and click any company row to inspect details and log outreach.'}
+              : 'Search, filter, sort, bulk-edit, or click any row to open details and Claude tailoring brief.'}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -310,12 +419,107 @@ function CompaniesContent() {
         )}
       </div>
 
+      {/* Bulk Action Toolbar */}
+      {selectedIds.size > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-800/80 bg-indigo-950/50 px-3.5 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-semibold text-indigo-200">
+              {selectedIds.size} selected
+            </span>
+            <select
+              value={bulkCategory}
+              onChange={(e) => setBulkCategory(e.target.value)}
+              className="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-slate-100"
+            >
+              <option value="">Set Category...</option>
+              {DROPDOWNS.Category_Code.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+            <select
+              value={bulkPriority}
+              onChange={(e) => setBulkPriority(e.target.value)}
+              className="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-slate-100"
+            >
+              <option value="">Set Priority...</option>
+              {DROPDOWNS.Priority.map((p) => (
+                <option key={p} value={p}>{p}</option>
+              ))}
+            </select>
+            <select
+              value={bulkOutreach}
+              onChange={(e) => setBulkOutreach(e.target.value)}
+              className="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-slate-100"
+            >
+              <option value="">Set Outreach...</option>
+              {DROPDOWNS.Outreach_Status.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              disabled={bulkBusy || (!bulkCategory && !bulkPriority && !bulkOutreach)}
+              onClick={handleBulkApply}
+              className="rounded bg-indigo-600 px-3 py-1 font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
+            >
+              Apply
+            </button>
+            <button
+              type="button"
+              disabled={bulkBusy}
+              onClick={handleBulkCheckLinks}
+              className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-slate-200 hover:bg-slate-700"
+            >
+              <Link2 className="h-3 w-3" />
+              Check Links
+            </button>
+          </div>
+          <div className="flex items-center gap-2">
+            <a
+              href={`/api/export?format=xlsx&ids=${encodeURIComponent(selectedParam)}`}
+              className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-slate-200 hover:bg-slate-700"
+            >
+              <Download className="h-3 w-3" />
+              Export .xlsx
+            </a>
+            <a
+              href={`/api/export?format=csv&ids=${encodeURIComponent(selectedParam)}`}
+              className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-slate-200 hover:bg-slate-700"
+            >
+              <Download className="h-3 w-3" />
+              Export .csv
+            </a>
+            <button
+              type="button"
+              onClick={() => setSelectedIds(new Set())}
+              className="text-slate-400 hover:text-slate-200"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+      )}
+
+      {bulkMessage && (
+        <div className="rounded-md border border-emerald-800 bg-emerald-950/60 px-3 py-2 text-xs text-emerald-300">
+          {bulkMessage}
+        </div>
+      )}
+
       {/* Data Table */}
       <div className="overflow-hidden rounded-lg border border-slate-800 bg-slate-900">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-slate-800 bg-slate-950/70 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               <tr>
+                <th className="px-3 py-2.5">
+                  <input
+                    type="checkbox"
+                    checked={companies.length > 0 && selectedIds.size === companies.length}
+                    onChange={toggleSelectAll}
+                    aria-label="Select all visible companies"
+                  />
+                </th>
                 {[
                   { key: 'companyName', label: 'Company' },
                   { key: 'categoryCode', label: 'Category' },
@@ -350,25 +554,44 @@ function CompaniesContent() {
             <tbody className="divide-y divide-slate-800">
               {loading ? (
                 <tr>
-                  <td colSpan={12} className="px-4 py-12 text-center text-slate-400">
+                  <td colSpan={13} className="px-4 py-12 text-center text-slate-400">
                     Loading companies...
                   </td>
                 </tr>
               ) : companies.length === 0 ? (
                 <tr>
-                  <td colSpan={12} className="px-4 py-12 text-center text-slate-500">
+                  <td colSpan={13} className="px-4 py-12 text-center text-slate-500">
                     No companies match the current filter. Try importing an Excel batch or clearing filters.
                   </td>
                 </tr>
               ) : (
                 companies.map((c) => {
                   const fu = c.computedFollowUp;
+                  let lh: Record<string, LinkHealthEntry> = {};
+                  try {
+                    lh = JSON.parse(c.linkHealthJson || '{}');
+                  } catch {
+                    lh = {};
+                  }
+                  const extraRoles = (c.jobOpenings?.length ?? 0) > 1 ? c.jobOpenings!.length : 0;
+
                   return (
                     <tr
                       key={c.id}
                       onClick={() => setSelectedId(c.id)}
                       className="cursor-pointer transition-colors hover:bg-slate-800/60"
                     >
+                      <td
+                        className="px-3 py-2.5"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.has(c.id)}
+                          onChange={() => toggleRowSelect(c.id)}
+                          aria-label={`Select ${c.companyName}`}
+                        />
+                      </td>
                       <td className="px-3 py-2.5 font-medium text-slate-100">
                         <div className="max-w-[180px] truncate">{c.companyName}</div>
                         <div className="font-mono text-[10px] text-slate-500">
@@ -391,17 +614,26 @@ function CompaniesContent() {
                         <InternshipStatusBadge status={c.internshipStatus} />
                       </td>
                       <td className="px-3 py-2.5 text-slate-300">
-                        <div className="max-w-[160px] truncate">
-                          {c.internshipRoleTitle || '—'}
+                        <div className="flex items-center gap-1.5 max-w-[180px]">
+                          <span className="truncate">{c.internshipRoleTitle || '—'}</span>
+                          {extraRoles > 1 && (
+                            <span className="shrink-0 rounded border border-indigo-800 bg-indigo-950/70 px-1 py-0.5 text-[10px] text-indigo-300">
+                              {extraRoles} roles
+                            </span>
+                          )}
                         </div>
                         {c.jobUrl && (
-                          <div className="mt-0.5 text-[11px]">
+                          <div className="mt-0.5 flex items-center text-[11px]">
                             <SafeExternalLink url={c.jobUrl} label="Job posting" />
+                            <LinkDot entry={lh.jobUrl} />
                           </div>
                         )}
                       </td>
                       <td className="whitespace-nowrap px-3 py-2.5">
-                        <SafeExternalLink url={c.websiteUrl} />
+                        <span className="inline-flex items-center">
+                          <SafeExternalLink url={c.websiteUrl} />
+                          <LinkDot entry={lh.websiteUrl} />
+                        </span>
                       </td>
                       <td className="px-3 py-2.5 text-slate-300">
                         {c.contactName ? (
@@ -419,11 +651,37 @@ function CompaniesContent() {
                           </div>
                         )}
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2.5">
-                        <OutreachStatusBadge status={c.outreachStatus} />
+                      <td
+                        className="whitespace-nowrap px-3 py-2.5"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <select
+                          value={c.outreachStatus}
+                          onChange={(e) =>
+                            handleInlinePatch(c.id, { outreachStatus: e.target.value })
+                          }
+                          className="rounded border border-slate-700 bg-slate-950 px-1.5 py-0.5 text-[11px] text-slate-200 focus:border-indigo-400 focus:outline-none"
+                        >
+                          {DROPDOWNS.Outreach_Status.map((s) => (
+                            <option key={s} value={s}>{s}</option>
+                          ))}
+                        </select>
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2.5">
-                        <PriorityBadge priority={c.priority} />
+                      <td
+                        className="whitespace-nowrap px-3 py-2.5"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <select
+                          value={c.priority}
+                          onChange={(e) =>
+                            handleInlinePatch(c.id, { priority: e.target.value })
+                          }
+                          className="rounded border border-slate-700 bg-slate-950 px-1.5 py-0.5 text-[11px] text-slate-200 focus:border-indigo-400 focus:outline-none"
+                        >
+                          {DROPDOWNS.Priority.map((p) => (
+                            <option key={p} value={p}>{p}</option>
+                          ))}
+                        </select>
                       </td>
                       <td className="whitespace-nowrap px-3 py-2.5">
                         {fu?.moveOnSuggested ? (

@@ -15,7 +15,8 @@ export type DuplicateResolutionAction =
   | 'skip'
   | 'update_preserve_manual'
   | 'overwrite_all'
-  | 'create_new';
+  | 'create_new'
+  | 'add_job_opening';
 
 function generateRecordId(seqHint: number): string {
   const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
@@ -264,10 +265,38 @@ export async function POST(req: NextRequest) {
           continue;
         }
 
-        // Update existing record
+        // Update existing record or add new JobOpening
         const existing = existingMap.get(dup.existingCompanyId);
         if (!existing) {
           skippedCount++;
+          continue;
+        }
+
+        if (action === 'add_job_opening') {
+          const d = dup.incoming;
+          if (d.internshipRoleTitle || d.jobUrl) {
+            await tx.jobOpening.create({
+              data: {
+                companyId: existing.id,
+                roleTitle: d.internshipRoleTitle || 'Internship Role',
+                jobUrl: d.jobUrl,
+                jobLocation: d.jobLocation,
+                workMode: d.workMode,
+                indiaApplicantEligibility: d.indiaApplicantEligibility,
+                internshipStatus: d.internshipStatus || 'Open',
+                jobPostedDate: d.jobPostedDate,
+                applicationDeadline: d.applicationDeadline,
+                openingLastVerifiedDate: d.openingLastVerifiedDate,
+                openingSourceUrl: d.openingSourceUrl,
+                applicationStatus: 'Not applied',
+                isPrimary: false,
+                notes: d.researchNotes,
+              },
+            });
+            updatedCount++;
+          } else {
+            skippedCount++;
+          }
           continue;
         }
 

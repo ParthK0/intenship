@@ -87,6 +87,10 @@ model Company {
   manuallyEditedFields       String   @default("[]")
   urlWarningsJson            String   @default("[]")
   moveOnSuggested            Boolean  @default(false)
+  linkHealthJson             String   @default("{}")
+  linksLastCheckedAt         DateTime?
+  resumeVersion              String?
+  pitchAngle                 String?
   importBatchId              String?
   importedAt                 DateTime?
   createdAt                  DateTime @default(now())
@@ -95,6 +99,7 @@ model Company {
   importBatch ImportBatch?       @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
   activities  FollowUpActivity[]
   changeLogs  CompanyChangeLog[]
+  jobOpenings JobOpening[]
 
   @@index([normalizedDomain])
   @@index([normalizedName, normalizedCountry])
@@ -123,6 +128,8 @@ model FollowUpActivity {
   outcome             String?
   proofOrThreadUrl    String?
   notes               String?
+  resumeVersion       String?
+  pitchAngle          String?
   importBatchId       String?
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
@@ -146,5 +153,33 @@ model CompanyChangeLog {
   company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
   @@index([companyId])
+}
+
+model JobOpening {
+  id                        String   @id @default(cuid())
+  companyId                 String
+  roleTitle                 String
+  jobUrl                    String?
+  jobLocation               String?
+  workMode                  String?
+  indiaApplicantEligibility String?
+  internshipStatus          String   @default("Open")
+  jobPostedDate             String?
+  applicationDeadline       String?
+  openingLastVerifiedDate   String?
+  openingSourceUrl          String?
+  applicationStatus         String   @default("Not applied")
+  resumeVersion             String?
+  pitchAngle                String?
+  isPrimary                 Boolean  @default(false)
+  lastLinkStatus            String?
+  notes                     String?
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([applicationDeadline])
 }
 

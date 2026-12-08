@@ -14,6 +14,9 @@ import {
   X,
   ShieldCheck,
   LogOut,
+  Crosshair,
+  BarChart3,
+  CalendarPlus,
 } from 'lucide-react';
 import { CATEGORY_DEFINITIONS } from '@/lib/constants';
 
@@ -65,6 +68,14 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             Dashboard
           </Link>
           <Link
+            href="/focus"
+            onClick={onNavigate}
+            className={navLinkClass(pathname === '/focus')}
+          >
+            <Crosshair className="h-4 w-4" />
+            Today&apos;s Focus
+          </Link>
+          <Link
             href="/companies"
             onClick={onNavigate}
             className={navLinkClass(pathname === '/companies' && !activeCat)}
@@ -79,6 +90,14 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           >
             <CalendarClock className="h-4 w-4" />
             Follow-Up Manager
+          </Link>
+          <Link
+            href="/analytics"
+            onClick={onNavigate}
+            className={navLinkClass(pathname === '/analytics')}
+          >
+            <BarChart3 className="h-4 w-4" />
+            Analytics
           </Link>
           <Link
             href="/import"
@@ -149,6 +168,13 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
               .csv
             </a>
           </div>
+          <a
+            href="/api/export/ics?scope=all"
+            className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded border border-slate-700 bg-slate-800/80 px-2 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+          >
+            <CalendarPlus className="h-3.5 w-3.5 text-indigo-400" />
+            Calendar (.ics)
+          </a>
         </div>
         <div className="flex items-start gap-2 rounded-md border border-slate-800 bg-slate-950/70 px-2.5 py-2 text-[11px] text-slate-400">
           <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />

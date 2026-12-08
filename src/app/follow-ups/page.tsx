@@ -9,6 +9,7 @@ import {
   UserCheck,
   Clock,
   Ban,
+  CalendarPlus,
 } from 'lucide-react';
 import type { CompanyRecord } from '@/types/crm';
 import { getLocalDateString } from '@/lib/dates';
@@ -166,11 +167,20 @@ function FollowUpsContent() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-semibold text-slate-100">Follow-Up Manager</h1>
-        <p className="text-sm text-slate-400">
-          Manual outreach queues using your local timezone ({getLocalDateString()}). Default cadence: Follow-up 1 at +7 days, Follow-up 2 at +14 days; stops immediately on reply.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold text-slate-100">Follow-Up Manager</h1>
+          <p className="text-sm text-slate-400">
+            Manual outreach queues using your local timezone ({getLocalDateString()}). Default cadence: Follow-up 1 at +7 days, Follow-up 2 at +14 days; stops immediately on reply.
+          </p>
+        </div>
+        <a
+          href={`/api/export/ics?scope=followups&today=${getLocalDateString()}`}
+          className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+        >
+          <CalendarPlus className="h-3.5 w-3.5 text-indigo-400" />
+          Export Follow-Ups (.ics)
+        </a>
       </div>
 
       {/* Queue Tabs */}

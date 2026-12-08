@@ -54,6 +54,9 @@ export async function GET(req: NextRequest) {
       activities: {
         orderBy: [{ activityDate: 'desc' }, { createdAt: 'desc' }],
       },
+      jobOpenings: {
+        orderBy: [{ isPrimary: 'desc' }, { createdAt: 'desc' }],
+      },
     },
     orderBy: orderMap[sortBy] ?? { updatedAt: 'desc' },
   });

@@ -27,6 +27,9 @@ export async function GET(
         orderBy: { createdAt: 'desc' },
         take: 50,
       },
+      jobOpenings: {
+        orderBy: [{ isPrimary: 'desc' }, { createdAt: 'desc' }],
+      },
     },
   });
 
@@ -132,6 +135,8 @@ export async function PATCH(
       'researchSourceUrl2',
       'researchNotes',
       'ownerNotes',
+      'resumeVersion',
+      'pitchAngle',
     ] as const;
 
     let editedSet = new Set<string>();
@@ -291,6 +296,9 @@ export async function PATCH(
           changeLogs: {
             orderBy: { createdAt: 'desc' },
             take: 50,
+          },
+          jobOpenings: {
+            orderBy: [{ isPrimary: 'desc' }, { createdAt: 'desc' }],
           },
         },
       });

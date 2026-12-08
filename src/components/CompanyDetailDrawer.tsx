@@ -14,10 +14,17 @@ import {
   UserCheck,
   History,
   Maximize2,
+  Copy,
+  Check,
+  Link2,
+  Briefcase,
+  Trash2,
+  Star,
 } from 'lucide-react';
-import type { CompanyRecord } from '@/types/crm';
-import { DROPDOWNS } from '@/lib/constants';
+import type { CompanyRecord, JobOpeningRecord, LinkHealthEntry } from '@/types/crm';
+import { DROPDOWNS, JOB_APPLICATION_STATUSES } from '@/lib/constants';
 import { getContactStrategyGuidance } from '@/lib/contactStrategy';
+import { buildClaudeContextBrief } from '@/lib/claudeBrief';
 import { getLocalDateString } from '@/lib/dates';
 import {
   CategoryBadge,
@@ -26,6 +33,25 @@ import {
   PriorityBadge,
   SafeExternalLink,
 } from './StatusBadge';
+
+function LinkHealthBadge({ entry }: { entry?: LinkHealthEntry }) {
+  if (!entry) return null;
+  const styles: Record<LinkHealthEntry['status'], string> = {
+    ok: 'border-emerald-800/80 bg-emerald-950/70 text-emerald-300',
+    redirect: 'border-sky-800/80 bg-sky-950/70 text-sky-300',
+    dead: 'border-rose-800/80 bg-rose-950/70 text-rose-300',
+    blocked: 'border-amber-800/80 bg-amber-950/70 text-amber-300',
+    unreachable: 'border-rose-800/80 bg-rose-950/70 text-rose-300',
+  };
+  return (
+    <span
+      className={`ml-1.5 inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-medium ${styles[entry.status]}`}
+      title={`Checked ${new Date(entry.checkedAt).toLocaleString()}: ${entry.message}`}
+    >
+      {entry.message}
+    </span>
+  );
+}
 
 export function CompanyDetailDrawer({
   companyId,
@@ -41,6 +67,9 @@ export function CompanyDetailDrawer({
   const [company, setCompany] = useState<CompanyRecord | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [checkingLinks, setCheckingLinks] = useState(false);
+  const [copiedClaude, setCopiedClaude] = useState(false);
+  const [selectedBriefJobId, setSelectedBriefJobId] = useState<string>('');
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -59,7 +88,19 @@ export function CompanyDetailDrawer({
   const [contactLinkedInUrl, setContactLinkedInUrl] = useState('');
   const [publicEmail, setPublicEmail] = useState('');
   const [emailVerif, setEmailVerif] = useState('');
+  const [resumeVersion, setResumeVersion] = useState('');
+  const [pitchAngle, setPitchAngle] = useState('');
   const [ownerNotes, setOwnerNotes] = useState('');
+
+  // New JobOpening form
+  const [showJobForm, setShowJobForm] = useState(false);
+  const [jobRoleTitle, setJobRoleTitle] = useState('');
+  const [jobUrlInput, setJobUrlInput] = useState('');
+  const [jobWorkMode, setJobWorkMode] = useState('Unknown');
+  const [jobDeadline, setJobDeadline] = useState('');
+  const [jobAppStatus, setJobAppStatus] = useState('Not applied');
+  const [jobIsPrimary, setJobIsPrimary] = useState(false);
+  const [jobNotes, setJobNotes] = useState('');
 
   // New activity form
   const [showActivityForm, setShowActivityForm] = useState(false);
@@ -73,6 +114,8 @@ export function CompanyDetailDrawer({
   const [actNextDate, setActNextDate] = useState('');
   const [actOutcome, setActOutcome] = useState('Pending');
   const [actProofUrl, setActProofUrl] = useState('');
+  const [actResumeVer, setActResumeVer] = useState('');
+  const [actPitchAngle, setActPitchAngle] = useState('');
   const [actNotes, setActNotes] = useState('');
 
   async function loadCompany(id: string) {
@@ -111,11 +154,20 @@ export function CompanyDetailDrawer({
     setContactLinkedInUrl(c.contactLinkedInUrl || '');
     setPublicEmail(c.publicProfessionalEmail || '');
     setEmailVerif(c.emailVerificationStatus || '');
+    setResumeVersion(c.resumeVersion || '');
+    setPitchAngle(c.pitchAngle || '');
     setOwnerNotes(c.ownerNotes || '');
+    setActResumeVer(c.resumeVersion || '');
+    setActPitchAngle(c.pitchAngle || '');
+    if (c.jobOpenings && c.jobOpenings.length > 0 && !selectedBriefJobId) {
+      const prim = c.jobOpenings.find((j) => j.isPrimary) ?? c.jobOpenings[0];
+      setSelectedBriefJobId(prim.id);
+    }
   }
 
   useEffect(() => {
     if (companyId) {
+      setSelectedBriefJobId('');
       loadCompany(companyId);
     } else {
       setCompany(null);
@@ -193,6 +245,8 @@ export function CompanyDetailDrawer({
         nextFollowUpDate: actNextDate || null,
         outcome: actOutcome,
         proofOrThreadUrl: actProofUrl || null,
+        resumeVersion: actResumeVer || null,
+        pitchAngle: actPitchAngle || null,
         notes: actNotes || null,
       },
       'Activity logged and follow-up schedule updated.'
@@ -203,6 +257,127 @@ export function CompanyDetailDrawer({
     setActNextDate('');
     setActProofUrl('');
     setActNotes('');
+  }
+
+  async function handleCopyClaudeBrief() {
+    if (!company) return;
+    const selectedJob =
+      company.jobOpenings?.find((j) => j.id === selectedBriefJobId) ?? null;
+    const brief = buildClaudeContextBrief(company, selectedJob);
+    await navigator.clipboard.writeText(brief);
+    setCopiedClaude(true);
+    setFeedback('Copied structured Claude tailoring brief to clipboard.');
+    setTimeout(() => setCopiedClaude(false), 2500);
+  }
+
+  async function handleCheckLinks() {
+    if (!company) return;
+    setCheckingLinks(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/companies/${company.id}/check-links`, {
+        method: 'POST',
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error || 'Link check failed');
+      } else {
+        setCompany((prev) =>
+          prev
+            ? {
+                ...prev,
+                linkHealthJson: json.company.linkHealthJson,
+                linksLastCheckedAt: json.company.linksLastCheckedAt,
+                jobOpenings: json.company.jobOpenings,
+              }
+            : json.company
+        );
+        setFeedback('Checked public URLs for HTTP status and redirects.');
+        onUpdated?.();
+      }
+    } catch {
+      setError('Network error checking links');
+    } finally {
+      setCheckingLinks(false);
+    }
+  }
+
+  async function handleCreateJob(e: React.FormEvent) {
+    e.preventDefault();
+    if (!company) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/companies/${company.id}/jobs`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          roleTitle: jobRoleTitle,
+          jobUrl: jobUrlInput || null,
+          workMode: jobWorkMode,
+          applicationDeadline: jobDeadline || null,
+          applicationStatus: jobAppStatus,
+          isPrimary: jobIsPrimary,
+          notes: jobNotes || null,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error || 'Failed to add role');
+      } else {
+        setShowJobForm(false);
+        setJobRoleTitle('');
+        setJobUrlInput('');
+        setJobDeadline('');
+        setJobNotes('');
+        await loadCompany(company.id);
+        setFeedback('Added role opening.');
+        onUpdated?.();
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleUpdateJob(job: JobOpeningRecord, updates: Record<string, unknown>) {
+    if (!company) return;
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/companies/${company.id}/jobs/${job.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updates),
+      });
+      if (res.ok) {
+        await loadCompany(company.id);
+        onUpdated?.();
+      }
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDeleteJob(jobId: string) {
+    if (!company) return;
+    setSaving(true);
+    try {
+      await fetch(`/api/companies/${company.id}/jobs/${jobId}`, {
+        method: 'DELETE',
+      });
+      await loadCompany(company.id);
+      onUpdated?.();
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  let linkHealth: Record<string, LinkHealthEntry> = {};
+  if (company?.linkHealthJson) {
+    try {
+      linkHealth = JSON.parse(company.linkHealthJson);
+    } catch {
+      linkHealth = {};
+    }
   }
 
   const guidance = company
@@ -291,6 +466,42 @@ export function CompanyDetailDrawer({
 
         {company && (
           <>
+            {/* Claude Brief & Link Check Action Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-900/70 bg-indigo-950/30 p-3">
+              <div className="flex flex-wrap items-center gap-2">
+                {company.jobOpenings && company.jobOpenings.length > 1 && (
+                  <select
+                    value={selectedBriefJobId}
+                    onChange={(e) => setSelectedBriefJobId(e.target.value)}
+                    className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-slate-200"
+                  >
+                    {company.jobOpenings.map((j) => (
+                      <option key={j.id} value={j.id}>
+                        Role: {j.roleTitle}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <button
+                  type="button"
+                  onClick={handleCopyClaudeBrief}
+                  className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500"
+                >
+                  {copiedClaude ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedClaude ? 'Copied Brief for Claude' : 'Copy Brief for Claude'}
+                </button>
+              </div>
+              <button
+                type="button"
+                disabled={checkingLinks}
+                onClick={handleCheckLinks}
+                className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+              >
+                <Link2 className="h-3.5 w-3.5" />
+                {checkingLinks ? 'Checking URLs...' : 'Check Links'}
+              </button>
+            </div>
+
             {/* Classification warning if REVIEW_REQUIRED */}
             {company.categoryCode === 'REVIEW_REQUIRED' && (
               <div className="rounded-md border border-amber-800/80 bg-amber-950/50 p-3 text-xs text-amber-200">
@@ -363,7 +574,7 @@ export function CompanyDetailDrawer({
             <section className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
               <div className="mb-3 flex items-center justify-between">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Links & Internship Opening
+                  Links & Primary Opening
                 </h3>
                 <InternshipStatusBadge status={company.internshipStatus} />
               </div>
@@ -372,10 +583,12 @@ export function CompanyDetailDrawer({
                 <div>
                   <span className="text-slate-400">Official Website:</span>{' '}
                   <SafeExternalLink url={company.websiteUrl} />
+                  <LinkHealthBadge entry={linkHealth.websiteUrl} />
                 </div>
                 <div>
                   <span className="text-slate-400">Careers Page:</span>{' '}
                   <SafeExternalLink url={company.careersUrl} />
+                  <LinkHealthBadge entry={linkHealth.careersUrl} />
                 </div>
                 <div>
                   <span className="text-slate-400">Company LinkedIn:</span>{' '}
@@ -384,6 +597,7 @@ export function CompanyDetailDrawer({
                 <div>
                   <span className="text-slate-400">Job URL:</span>{' '}
                   <SafeExternalLink url={company.jobUrl} />
+                  <LinkHealthBadge entry={linkHealth.jobUrl} />
                 </div>
                 <div>
                   <span className="text-slate-400">Role Title:</span>{' '}
@@ -461,6 +675,170 @@ export function CompanyDetailDrawer({
               )}
             </section>
 
+            {/* Multi-Role Openings (JobOpening) */}
+            <section className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Briefcase className="h-4 w-4 text-slate-400" />
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Roles & Openings ({company.jobOpenings?.length ?? 0})
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowJobForm(!showJobForm)}
+                  className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Add Role
+                </button>
+              </div>
+
+              {showJobForm && (
+                <form
+                  onSubmit={handleCreateJob}
+                  className="mb-3 space-y-2 rounded-md border border-slate-800 bg-slate-900 p-3 text-xs"
+                >
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <input
+                      required
+                      value={jobRoleTitle}
+                      onChange={(e) => setJobRoleTitle(e.target.value)}
+                      placeholder="Role title (e.g. ML Engineering Intern)"
+                      className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-slate-100 placeholder:text-slate-500"
+                    />
+                    <input
+                      value={jobUrlInput}
+                      onChange={(e) => setJobUrlInput(e.target.value)}
+                      placeholder="Job URL (https://...)"
+                      className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-slate-100 placeholder:text-slate-500"
+                    />
+                    <select
+                      value={jobWorkMode}
+                      onChange={(e) => setJobWorkMode(e.target.value)}
+                      className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5 text-slate-100"
+                    >
+                      {DROPDOWNS.Work_Mode.map((w) => (
+                        <option key={w} value={w}>{w}</option>
+                      ))}
+                    </select>
+                    <input
+                      type="date"
+                      value={jobDeadline}
+                      onChange={(e) => setJobDeadline(e.target.value)}
+                      className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5 text-slate-100"
+                    />
+                    <select
+                      value={jobAppStatus}
+                      onChange={(e) => setJobAppStatus(e.target.value)}
+                      className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5 text-slate-100"
+                    >
+                      {JOB_APPLICATION_STATUSES.map((st) => (
+                        <option key={st} value={st}>{st}</option>
+                      ))}
+                    </select>
+                    <label className="flex items-center gap-2 text-slate-300">
+                      <input
+                        type="checkbox"
+                        checked={jobIsPrimary}
+                        onChange={(e) => setJobIsPrimary(e.target.checked)}
+                      />
+                      Set as primary company role
+                    </label>
+                  </div>
+                  <input
+                    value={jobNotes}
+                    onChange={(e) => setJobNotes(e.target.value)}
+                    placeholder="Role notes..."
+                    className="w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-slate-100 placeholder:text-slate-500"
+                  />
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowJobForm(false)}
+                      className="rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-slate-200"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={saving}
+                      className="rounded bg-indigo-600 px-3 py-1 font-medium text-white hover:bg-indigo-500"
+                    >
+                      Save Role
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {(!company.jobOpenings || company.jobOpenings.length === 0) ? (
+                <p className="text-xs text-slate-500">
+                  No separate JobOpening rows yet. Add roles here when tracking multiple tracks under {company.companyName}.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {company.jobOpenings.map((job) => (
+                    <div
+                      key={job.id}
+                      className="flex flex-col justify-between gap-2 rounded-md border border-slate-800 bg-slate-900 p-2.5 text-xs sm:flex-row sm:items-center"
+                    >
+                      <div className="space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-semibold text-slate-100">{job.roleTitle}</span>
+                          {job.isPrimary && (
+                            <span className="rounded border border-indigo-800 bg-indigo-950/70 px-1.5 py-0.5 text-[10px] font-medium text-indigo-300">
+                              Primary
+                            </span>
+                          )}
+                          {job.lastLinkStatus && (
+                            <span className="text-[10px] text-slate-400">
+                              ({job.lastLinkStatus})
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+                          {job.jobUrl && <SafeExternalLink url={job.jobUrl} label="Job URL" />}
+                          {job.applicationDeadline && <span>Deadline: {job.applicationDeadline}</span>}
+                          {job.workMode && <span>{job.workMode}</span>}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <select
+                          value={job.applicationStatus}
+                          onChange={(e) =>
+                            handleUpdateJob(job, { applicationStatus: e.target.value })
+                          }
+                          className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-slate-200"
+                        >
+                          {JOB_APPLICATION_STATUSES.map((st) => (
+                            <option key={st} value={st}>{st}</option>
+                          ))}
+                        </select>
+                        {!job.isPrimary && (
+                          <button
+                            type="button"
+                            onClick={() => handleUpdateJob(job, { isPrimary: true })}
+                            title="Promote to primary role"
+                            className="rounded border border-slate-700 bg-slate-800 p-1 text-slate-300 hover:bg-slate-700"
+                          >
+                            <Star className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteJob(job.id)}
+                          title="Delete role"
+                          className="rounded border border-slate-700 bg-slate-800 p-1 text-rose-400 hover:bg-rose-950"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
             {/* Follow-up Workflow Controls */}
             <section className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -519,6 +897,8 @@ export function CompanyDetailDrawer({
                         channel: 'Email',
                         activitySummary: 'Marked initial outreach email sent manually.',
                         replyStatus: 'No reply yet',
+                        resumeVersion: resumeVersion || null,
+                        pitchAngle: pitchAngle || null,
                       },
                       'Initial email logged; Follow-up 1 (+7d) and Follow-up 2 (+14d) scheduled.'
                     )
@@ -539,6 +919,8 @@ export function CompanyDetailDrawer({
                         channel: 'LinkedIn',
                         activitySummary: 'Marked LinkedIn outreach message sent manually.',
                         replyStatus: 'No reply yet',
+                        resumeVersion: resumeVersion || null,
+                        pitchAngle: pitchAngle || null,
                       },
                       'LinkedIn outreach logged; Follow-up 1 (+7d) and Follow-up 2 (+14d) scheduled.'
                     )
@@ -746,10 +1128,10 @@ export function CompanyDetailDrawer({
               </div>
             </section>
 
-            {/* Contact Strategy Helper & Verified Contact Fields */}
+            {/* Contact Strategy Helper & Claude Tailoring Tracking */}
             <section className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
               <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Contact Strategy Helper (Guidance Only)
+                Contact Strategy & Claude Tailoring Tracking
               </h3>
               {guidance && (
                 <div className="mb-3 rounded-md border border-slate-800 bg-slate-900 p-3 text-xs text-slate-300">
@@ -767,6 +1149,28 @@ export function CompanyDetailDrawer({
               )}
 
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-400">
+                    Tailored Resume Version (Claude)
+                  </label>
+                  <input
+                    value={resumeVersion}
+                    onChange={(e) => setResumeVersion(e.target.value)}
+                    placeholder="e.g. Backend-Distributed-v2"
+                    className={inputClass}
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-slate-400">
+                    Pitch Angle (Claude)
+                  </label>
+                  <input
+                    value={pitchAngle}
+                    onChange={(e) => setPitchAngle(e.target.value)}
+                    placeholder="e.g. OSS PR note / Product feedback"
+                    className={inputClass}
+                  />
+                </div>
                 <div>
                   <label className="block text-[11px] font-medium text-slate-400">
                     Contact Name
@@ -876,6 +1280,8 @@ export function CompanyDetailDrawer({
                       contactLinkedInUrl: contactLinkedInUrl || null,
                       publicProfessionalEmail: publicEmail || null,
                       emailVerificationStatus: emailVerif || null,
+                      resumeVersion: resumeVersion || null,
+                      pitchAngle: pitchAngle || null,
                       ownerNotes: ownerNotes || null,
                     })
                   }
@@ -1003,6 +1409,18 @@ export function CompanyDetailDrawer({
                       placeholder="Proof / Thread URL (https://...)"
                       className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100 placeholder:text-slate-500"
                     />
+                    <input
+                      value={actResumeVer}
+                      onChange={(e) => setActResumeVer(e.target.value)}
+                      placeholder="Resume version used"
+                      className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100 placeholder:text-slate-500"
+                    />
+                    <input
+                      value={actPitchAngle}
+                      onChange={(e) => setActPitchAngle(e.target.value)}
+                      placeholder="Pitch angle used"
+                      className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100 placeholder:text-slate-500"
+                    />
                   </div>
                   <input
                     value={actSummary}
@@ -1072,6 +1490,8 @@ export function CompanyDetailDrawer({
                       <div className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
                         {a.replyStatus && <span>Reply: {a.replyStatus}</span>}
                         {a.outcome && <span>Outcome: {a.outcome}</span>}
+                        {a.resumeVersion && <span>Resume: {a.resumeVersion}</span>}
+                        {a.pitchAngle && <span>Pitch: {a.pitchAngle}</span>}
                         {a.proofOrThreadUrl && (
                           <SafeExternalLink url={a.proofOrThreadUrl} label="Thread link" />
                         )}

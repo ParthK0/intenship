@@ -169,6 +169,15 @@ export const DROPDOWNS = {
   Category_Code: VALID_CATEGORY_CODES,
 } as const;
 
+export const JOB_APPLICATION_STATUSES = [
+  'Not applied',
+  'Tailoring resume',
+  'Applied',
+  'Cold outreach',
+  'Interviewing',
+  'Closed',
+] as const;
+
 export const EMPLOYEE_BAND_OPTIONS = [
   '1-9',
   '10-49',

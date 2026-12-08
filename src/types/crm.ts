@@ -33,7 +33,41 @@ export interface ActivityRecord {
   outcome: string | null;
   proofOrThreadUrl: string | null;
   notes: string | null;
+  resumeVersion: string | null;
+  pitchAngle: string | null;
   createdAt: string;
+}
+
+export interface JobOpeningRecord {
+  id: string;
+  companyId: string;
+  roleTitle: string;
+  jobUrl: string | null;
+  jobLocation: string | null;
+  workMode: string | null;
+  indiaApplicantEligibility: string | null;
+  internshipStatus: string;
+  jobPostedDate: string | null;
+  applicationDeadline: string | null;
+  openingLastVerifiedDate: string | null;
+  openingSourceUrl: string | null;
+  applicationStatus: string;
+  resumeVersion: string | null;
+  pitchAngle: string | null;
+  isPrimary: boolean;
+  lastLinkStatus: string | null;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LinkHealthEntry {
+  url: string;
+  status: 'ok' | 'redirect' | 'dead' | 'blocked' | 'unreachable';
+  httpStatus: number | null;
+  redirectTarget?: string | null;
+  message: string;
+  checkedAt: string;
 }
 
 export interface ChangeLogRecord {
@@ -103,10 +137,15 @@ export interface CompanyRecord {
   manuallyEditedFields: string;
   urlWarningsJson: string;
   moveOnSuggested: boolean;
+  linkHealthJson: string;
+  linksLastCheckedAt: string | null;
+  resumeVersion: string | null;
+  pitchAngle: string | null;
   createdAt: string;
   updatedAt: string;
   activities?: ActivityRecord[];
   changeLogs?: ChangeLogRecord[];
+  jobOpenings?: JobOpeningRecord[];
   computedFollowUp?: ComputedFollowUp;
 }
 

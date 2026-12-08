@@ -8,8 +8,18 @@ export const maxDuration = 30;
 export async function GET(req: NextRequest) {
   const format = (req.nextUrl.searchParams.get('format') || 'xlsx').toLowerCase();
   const category = req.nextUrl.searchParams.get('category') || '';
+  const idsParam = req.nextUrl.searchParams.get('ids') || '';
+  const ids = idsParam
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
 
-  const where = category && category !== 'ALL' ? { categoryCode: category } : {};
+  const where =
+    ids.length > 0
+      ? { id: { in: ids } }
+      : category && category !== 'ALL'
+      ? { categoryCode: category }
+      : {};
   const [companies, activities] = await Promise.all([
     prisma.company.findMany({
       where,

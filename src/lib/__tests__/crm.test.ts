@@ -12,7 +12,12 @@ import {
   verifyPasswordMatch,
   verifySessionToken,
 } from '../auth';
+import { buildClaudeContextBrief } from '../claudeBrief';
+import { buildIcsCalendar } from '../ics';
+import { classifyHttpStatus } from '../linkHealth';
+import { buildChatGptResearchPrompt } from '../chatgptPrompt';
 import { COMPANIES_IMPORT_HEADERS } from '../constants';
+import type { CompanyRecord, JobOpeningRecord } from '@/types/crm';
 import type { Company } from '@prisma/client';
 
 function makeWorkbookBuffer(
@@ -307,6 +312,78 @@ describe('Internship CRM Domain & Importer', () => {
 
     const expiredToken = await createSessionToken(secret, -10);
     expect(await verifySessionToken(expiredToken, secret)).toBe(false);
+  });
+
+  it('Phase 2 helpers: Claude brief, .ics calendar, link health classification, and ChatGPT prompt', () => {
+    const comp = {
+      id: 'c-1',
+      recordId: 'CMP-100',
+      companyName: 'Langfuse',
+      categoryCode: 'C7_INT_EARLY',
+      country: 'Germany',
+      cityOrRegion: 'Berlin',
+      employeeBand: '10-49',
+      employeeCountEstimate: '25',
+      headcountSourceUrl: 'https://linkedin.com/company/langfuse',
+      industry: 'LLM Observability',
+      websiteUrl: 'https://langfuse.com',
+      careersUrl: 'https://langfuse.com/careers',
+      internshipStatus: 'Open',
+      techStackOrTools: 'TypeScript, Next.js, Postgres',
+      indiaApplicantEligibility: 'Eligible',
+      contactName: null,
+      publicProfessionalEmail: null,
+      emailVerificationStatus: 'Not publicly available',
+      recommendedContactChannel: 'LinkedIn',
+    } as unknown as CompanyRecord;
+
+    const job = {
+      id: 'j-1',
+      roleTitle: 'Software Engineering Intern',
+      jobUrl: 'https://langfuse.com/careers/swe-intern',
+      workMode: 'Remote',
+      applicationDeadline: '2026-12-20',
+      internshipStatus: 'Open',
+    } as unknown as JobOpeningRecord;
+
+    const brief = buildClaudeContextBrief(comp, job);
+    expect(brief).toContain('Langfuse');
+    expect(brief).toContain('Software Engineering Intern');
+    expect(brief).toContain('Not verified (do not invent)');
+    expect(brief).toContain('10–49 employees');
+
+    const ics = buildIcsCalendar([
+      {
+        uid: 'ev-1@crm',
+        date: '2026-12-15',
+        summary: 'Follow-up 1: Langfuse',
+        description: 'Check in manually',
+        url: 'https://langfuse.com',
+      },
+    ]);
+    expect(ics).toContain('BEGIN:VCALENDAR');
+    expect(ics).toContain('DTSTART;VALUE=DATE:20261215');
+    expect(ics).toContain('SUMMARY:Follow-up 1: Langfuse');
+
+    expect(classifyHttpStatus(200).status).toBe('ok');
+    expect(classifyHttpStatus(301, 'https://example.com/new').status).toBe('redirect');
+    expect(classifyHttpStatus(404).status).toBe('dead');
+    expect(classifyHttpStatus(403).status).toBe('blocked');
+    expect(classifyHttpStatus(503).status).toBe('unreachable');
+
+    const prompt = buildChatGptResearchPrompt({
+      today: '2026-12-08',
+      quotas: [
+        { code: 'C5_IND_EARLY', name: 'Indian early-stage startups', countToday: 2, target: 5, remaining: 3 },
+        { code: 'C7_INT_EARLY', name: 'International early-stage startups', countToday: 5, target: 5, remaining: 0 },
+      ],
+      excludeCompanies: ['Langfuse (langfuse.com)'],
+      targetRoles: 'Backend Intern',
+    });
+    expect(prompt).toContain('C5_IND_EARLY');
+    expect(prompt).toContain('find **3** companies');
+    expect(prompt).not.toContain('C7_INT_EARLY (International');
+    expect(prompt).toContain('Langfuse (langfuse.com)');
   });
 });
 

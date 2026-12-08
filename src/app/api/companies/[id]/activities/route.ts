@@ -130,6 +130,8 @@ export async function POST(
           outcome,
           proofOrThreadUrl: body.proofOrThreadUrl || null,
           notes: body.notes || null,
+          resumeVersion: body.resumeVersion || company.resumeVersion || null,
+          pitchAngle: body.pitchAngle || company.pitchAngle || null,
         },
       });
 
@@ -155,6 +157,9 @@ export async function POST(
           changeLogs: {
             orderBy: { createdAt: 'desc' },
             take: 50,
+          },
+          jobOpenings: {
+            orderBy: [{ isPrimary: 'desc' }, { createdAt: 'desc' }],
           },
         },
       });
