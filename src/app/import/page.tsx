@@ -92,6 +92,7 @@ export default function ImportPage() {
     try {
       const fd = new FormData();
       fd.append('file', targetFile);
+      fd.append('today', getLocalDateString());
       if (compSheet) fd.append('companiesSheet', compSheet);
       if (actSheet) fd.append('activitiesSheet', actSheet);
 
@@ -181,6 +182,7 @@ export default function ImportPage() {
     try {
       const fd = new FormData();
       fd.append('file', file);
+      fd.append('today', getLocalDateString());
       if (companiesSheet) fd.append('companiesSheet', companiesSheet);
       if (activitiesSheet) fd.append('activitiesSheet', activitiesSheet);
       fd.append('resolutions', JSON.stringify(resolutions));

@@ -14,10 +14,11 @@ import {
 } from '../auth';
 import { buildClaudeContextBrief } from '../claudeBrief';
 import { buildIcsCalendar } from '../ics';
-import { classifyHttpStatus } from '../linkHealth';
+import { classifyHttpStatus, isBlockedPrivateHost } from '../linkHealth';
 import { buildChatGptResearchPrompt } from '../chatgptPrompt';
 import { COMPANIES_IMPORT_HEADERS } from '../constants';
 import type { CompanyRecord, JobOpeningRecord } from '@/types/crm';
+import type { JobOpening } from '@prisma/client';
 import type { Company } from '@prisma/client';
 
 function makeWorkbookBuffer(
@@ -384,6 +385,60 @@ describe('Internship CRM Domain & Importer', () => {
     expect(prompt).toContain('find **3** companies');
     expect(prompt).not.toContain('C7_INT_EARLY (International');
     expect(prompt).toContain('Langfuse (langfuse.com)');
+  });
+
+  it('Fixes #3, #4, #6 & SSRF: Job_Openings export sheet, local today override, same-file name-only duplicate, and private IP block', () => {
+    // Same-file duplicate with no Country and no Website_URL
+    const buf = makeWorkbookBuffer([
+      { Company_Name: 'Nameless Country Co' },
+      { Company_Name: 'Nameless Country Co' },
+    ]);
+    const prev = buildImportPreview(buf, {
+      existingCompanies: [],
+      existingActivityIds: new Set(),
+      today: '2026-12-09',
+    });
+    expect(prev.validNewCompanies.length).toBe(1);
+    expect(prev.validNewCompanies[0].data.dateAdded).toBe('2026-12-09');
+    expect(prev.invalidRows.length).toBe(1);
+    expect(prev.invalidRows[0].errors[0]).toContain('no Country or Website_URL');
+
+    // Job_Openings sheet included in .xlsx export
+    const comp = {
+      id: 'c-exp',
+      recordId: 'CMP-EXP',
+      companyName: 'Acme AI',
+    } as unknown as Company;
+    const job = {
+      id: 'j-exp',
+      companyId: 'c-exp',
+      roleTitle: 'AI Intern',
+      jobUrl: 'https://acme.ai/jobs/ai-intern',
+      jobLocation: 'Remote',
+      workMode: 'Remote',
+      indiaApplicantEligibility: 'Eligible',
+      internshipStatus: 'Open',
+      applicationDeadline: '2026-12-25',
+      applicationStatus: 'Tailoring resume',
+      resumeVersion: 'AI-v3',
+      pitchAngle: 'Eval benchmark note',
+      isPrimary: true,
+      notes: 'Primary track',
+    } as unknown as JobOpening;
+    const xlsxBuf = buildExportWorkbook([comp], [], [job]);
+    const wb = XLSX.read(xlsxBuf, { type: 'buffer' });
+    expect(wb.SheetNames).toContain('Job_Openings');
+    const jobRows = XLSX.utils.sheet_to_json<Record<string, string>>(wb.Sheets['Job_Openings']);
+    expect(jobRows.length).toBe(1);
+    expect(jobRows[0].Role_Title).toBe('AI Intern');
+    expect(jobRows[0].Resume_Version).toBe('AI-v3');
+
+    // Private / loopback IP blocking
+    expect(isBlockedPrivateHost('http://127.0.0.1:3000')).toBe(true);
+    expect(isBlockedPrivateHost('http://169.254.169.254/latest/meta-data/')).toBe(true);
+    expect(isBlockedPrivateHost('http://localhost/admin')).toBe(true);
+    expect(isBlockedPrivateHost('https://10.0.0.1')).toBe(true);
+    expect(isBlockedPrivateHost('https://langfuse.com')).toBe(false);
   });
 });
 

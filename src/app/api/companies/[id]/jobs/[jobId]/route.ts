@@ -115,7 +115,56 @@ export async function DELETE(
   if (!existing) {
     return NextResponse.json({ error: 'Job opening not found' }, { status: 404 });
   }
-  await prisma.jobOpening.delete({ where: { id: jobId } });
+
+  await prisma.$transaction(async (tx) => {
+    await tx.jobOpening.delete({ where: { id: jobId } });
+
+    if (existing.isPrimary) {
+      const nextJob = await tx.jobOpening.findFirst({
+        where: { companyId: id },
+        orderBy: { createdAt: 'asc' },
+      });
+
+      if (nextJob) {
+        await tx.jobOpening.update({
+          where: { id: nextJob.id },
+          data: { isPrimary: true },
+        });
+        await tx.company.update({
+          where: { id },
+          data: {
+            internshipRoleTitle: nextJob.roleTitle,
+            jobUrl: nextJob.jobUrl,
+            jobLocation: nextJob.jobLocation,
+            workMode: nextJob.workMode,
+            ...(nextJob.indiaApplicantEligibility
+              ? { indiaApplicantEligibility: nextJob.indiaApplicantEligibility }
+              : {}),
+            internshipStatus: nextJob.internshipStatus,
+            applicationDeadline: nextJob.applicationDeadline,
+            openingLastVerifiedDate: nextJob.openingLastVerifiedDate,
+            openingSourceUrl: nextJob.openingSourceUrl,
+            lastUpdatedDate: getLocalDateString(),
+          },
+        });
+      } else {
+        await tx.company.update({
+          where: { id },
+          data: {
+            internshipRoleTitle: null,
+            jobUrl: null,
+            jobLocation: null,
+            workMode: null,
+            applicationDeadline: null,
+            openingLastVerifiedDate: null,
+            openingSourceUrl: null,
+            lastUpdatedDate: getLocalDateString(),
+          },
+        });
+      }
+    }
+  });
+
   return NextResponse.json({ ok: true });
 }
 

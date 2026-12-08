@@ -8,6 +8,7 @@ import {
   normalizeCountry,
   validateAndNormalizeUrl,
 } from '@/lib/url';
+import { URL_COMPANY_FIELDS } from '@/lib/companyFields';
 import type { Prisma } from '@prisma/client';
 
 export async function GET(req: NextRequest) {
@@ -166,6 +167,15 @@ export async function POST(req: NextRequest) {
     const websiteCheck = validateAndNormalizeUrl(body.websiteUrl);
     if (!websiteCheck.valid) {
       return NextResponse.json({ error: websiteCheck.error }, { status: 400 });
+    }
+    for (const urlField of URL_COMPANY_FIELDS) {
+      if (urlField === 'websiteUrl') continue;
+      if (body[urlField]) {
+        const res = validateAndNormalizeUrl(String(body[urlField]));
+        if (!res.valid) {
+          return NextResponse.json({ error: `${urlField}: ${res.error}` }, { status: 400 });
+        }
+      }
     }
 
     const cat = categorizeCompany({

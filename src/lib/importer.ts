@@ -175,11 +175,13 @@ export function buildImportPreview(
     activitiesSheet?: string | null;
     existingCompanies: Company[];
     existingActivityIds: Set<string>;
+    today?: string;
   }
 ): ImportPreviewResult {
   const { workbook, inspection } = inspectWorkbookBuffer(buffer);
   const companiesSheet = options.companiesSheet ?? inspection.suggestedCompaniesSheet;
   const activitiesSheet = options.activitiesSheet ?? inspection.suggestedActivitiesSheet;
+  const today = options.today || getLocalDateString();
 
   const invalidRows: RowError[] = [];
   const validNewCompanies: ParsedCompanyRow[] = [];
@@ -218,6 +220,7 @@ export function buildImportPreview(
   const seenBatchRecordIds = new Map<string, number>();
   const seenBatchDomains = new Map<string, number>();
   const seenBatchNameCountry = new Map<string, number>();
+  const seenBatchNamesNoCountry = new Map<string, number>();
   const fieldsUsedSet = new Set<string>();
 
   if (companiesSheet && workbook.Sheets[companiesSheet]) {
@@ -391,6 +394,7 @@ export function buildImportPreview(
           nextFollowUpDate: rawValues.nextFollowUpDate ?? null,
           followUpStatus: rawValues.followUpStatus || 'Not started',
           outcome: rawValues.outcome || 'Pending',
+          today,
         });
 
         const normName = normalizeCompanyName(companyName);
@@ -425,14 +429,24 @@ export function buildImportPreview(
           });
           continue;
         }
+        if (normName && !normCountry && !normalizedDomain && seenBatchNamesNoCountry.has(normName)) {
+          invalidRows.push({
+            sheet: 'Companies_Import',
+            rowNumber,
+            identifier: companyName,
+            errors: [`Duplicate Company_Name "${companyName}" inside the same file with no Country or Website_URL (first seen at row ${seenBatchNamesNoCountry.get(normName)}).`],
+          });
+          continue;
+        }
 
         if (incomingRecordId) seenBatchRecordIds.set(incomingRecordId.toLowerCase(), rowNumber);
         if (normalizedDomain) seenBatchDomains.set(normalizedDomain, rowNumber);
         if (normName && normCountry) seenBatchNameCountry.set(`${normName}::${normCountry}`, rowNumber);
+        if (normName && !normCountry && !normalizedDomain) seenBatchNamesNoCountry.set(normName, rowNumber);
 
         const dataObj: ParsedCompanyRow['data'] = {
           recordId: incomingRecordId,
-          dateAdded: rawValues.dateAdded ?? getLocalDateString(),
+          dateAdded: rawValues.dateAdded ?? today,
           companyName,
           websiteUrl: rawValues.websiteUrl ?? null,
           careersUrl: rawValues.careersUrl ?? null,
@@ -475,7 +489,7 @@ export function buildImportPreview(
           nextFollowUpDate: fuComputed.nextFollowUpDate,
           followUpStatus: fuComputed.followUpStatus,
           outcome: rawValues.outcome || 'Pending',
-          lastUpdatedDate: rawValues.lastUpdatedDate ?? getLocalDateString(),
+          lastUpdatedDate: rawValues.lastUpdatedDate ?? today,
           researchSourceUrl1: rawValues.researchSourceUrl1 ?? null,
           researchSourceUrl2: rawValues.researchSourceUrl2 ?? null,
           researchNotes: rawValues.researchNotes ?? null,
@@ -709,7 +723,7 @@ export function buildImportPreview(
           activityId,
           recordId,
           companyName,
-          activityDate: record.Activity_Date ?? getLocalDateString(),
+          activityDate: record.Activity_Date ?? today,
           activityType: activityTypeCheck.value || 'Other',
           channel: channelCheck.value,
           contactName: record.Contact_Name ?? null,

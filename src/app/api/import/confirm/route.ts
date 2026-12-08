@@ -7,7 +7,15 @@ import {
   OUTREACH_HISTORY_PROTECTED_FIELDS,
 } from '@/lib/companyFields';
 import { COMPANIES_IMPORT_HEADERS } from '@/lib/constants';
-import { getLocalDateString } from '@/lib/dates';
+import { getLocalDateString, isValidIsoDate } from '@/lib/dates';
+import { computeFollowUpState } from '@/lib/followup';
+
+const REPLY_STOP_STATUSES = new Set([
+  'Positive reply',
+  'Negative reply',
+  'Request for more information',
+  'Redirected to another contact',
+]);
 
 export const maxDuration = 30;
 
@@ -59,14 +67,16 @@ export async function POST(req: NextRequest) {
     const existingMap = new Map(existingCompanies.map((c) => [c.id, c]));
     const existingActivityIds = new Set(existingActivities.map((a) => a.activityId));
 
+    const rawToday = formData.get('today') ? String(formData.get('today')) : '';
+    const today = isValidIsoDate(rawToday) ? rawToday : getLocalDateString();
+
     const preview = buildImportPreview(buffer, {
       companiesSheet: companiesSheet || undefined,
       activitiesSheet: activitiesSheet || undefined,
       existingCompanies,
       existingActivityIds,
+      today,
     });
-
-    const today = getLocalDateString();
 
     const result = await prisma.$transaction(async (tx) => {
       const batch = await tx.importBatch.create({
@@ -368,6 +378,7 @@ export async function POST(req: NextRequest) {
       }
 
       // 3. Import Follow_Up_Log append-only activities (skipping already-existing Activity_IDs)
+      const affectedCompanyIds = new Set<string>();
       for (const act of preview.validActivities) {
         if (act.isDuplicateActivity) continue;
 
@@ -404,6 +415,94 @@ export async function POST(req: NextRequest) {
           },
         });
         activitiesImportedCount++;
+        affectedCompanyIds.add(targetCompany.id);
+      }
+
+      // Re-sync follow-up state for companies that received new Follow_Up_Log rows
+      for (const compId of affectedCompanyIds) {
+        const comp = await tx.company.findUnique({
+          where: { id: compId },
+          include: {
+            activities: { orderBy: [{ activityDate: 'asc' }, { createdAt: 'asc' }] },
+          },
+        });
+        if (!comp) continue;
+
+        let outreachStatus = comp.outreachStatus;
+        let firstContactDate = comp.firstContactDate;
+        let followUp1Due = comp.followUp1Due;
+        let followUp1Status = comp.followUp1Status;
+        let followUp2Due = comp.followUp2Due;
+        let followUp2Status = comp.followUp2Status;
+        let followUpStatus = comp.followUpStatus;
+        let outcome = comp.outcome;
+        let followUp2SentDate: string | null = null;
+
+        for (const a of comp.activities) {
+          if (a.activityType === 'Initial email sent') {
+            if (outreachStatus === 'Not contacted' || outreachStatus === 'Researching contact' || outreachStatus === 'Ready to contact') {
+              outreachStatus = 'Email sent';
+            }
+            if (!firstContactDate && a.activityDate) firstContactDate = a.activityDate;
+          } else if (a.activityType === 'LinkedIn message sent') {
+            if (outreachStatus === 'Not contacted' || outreachStatus === 'Researching contact' || outreachStatus === 'Ready to contact') {
+              outreachStatus = 'LinkedIn message sent';
+            }
+            if (!firstContactDate && a.activityDate) firstContactDate = a.activityDate;
+          } else if (a.activityType === 'Follow-up 1 sent') {
+            followUp1Status = 'Sent';
+            if (!firstContactDate && a.activityDate) firstContactDate = a.activityDate;
+          } else if (a.activityType === 'Follow-up 2 sent') {
+            followUp2Status = 'Sent';
+            if (a.activityDate) followUp2SentDate = a.activityDate;
+          }
+
+          if (a.activityType === 'Reply received' || (a.replyStatus && REPLY_STOP_STATUSES.has(a.replyStatus))) {
+            outreachStatus = 'Replied';
+            followUpStatus = 'Reply received - stop';
+          }
+          if (a.outcome && a.outcome !== 'Pending') {
+            outcome = a.outcome;
+          }
+          if (a.nextFollowUpDate && followUpStatus !== 'Reply received - stop') {
+            if (followUp1Status !== 'Sent' && followUp1Status !== 'Skipped' && followUp1Status !== 'Cancelled') {
+              followUp1Due = a.nextFollowUpDate;
+            } else if (followUp2Status !== 'Sent' && followUp2Status !== 'Skipped' && followUp2Status !== 'Cancelled') {
+              followUp2Due = a.nextFollowUpDate;
+            }
+          }
+        }
+
+        const computed = computeFollowUpState({
+          outreachStatus,
+          firstContactDate,
+          followUp1Due,
+          followUp1Status,
+          followUp2Due,
+          followUp2Status,
+          nextFollowUpDate: comp.nextFollowUpDate,
+          followUpStatus,
+          outcome,
+          followUp2SentDate,
+          today,
+        });
+
+        await tx.company.update({
+          where: { id: comp.id },
+          data: {
+            outreachStatus,
+            firstContactDate: computed.firstContactDate,
+            followUp1Due: computed.followUp1Due,
+            followUp1Status: computed.followUp1Status,
+            followUp2Due: computed.followUp2Due,
+            followUp2Status: computed.followUp2Status,
+            nextFollowUpDate: computed.nextFollowUpDate,
+            followUpStatus: computed.followUpStatus,
+            outcome,
+            moveOnSuggested: computed.moveOnSuggested,
+            lastUpdatedDate: today,
+          },
+        });
       }
 
       const finalizedBatch = await tx.importBatch.update({

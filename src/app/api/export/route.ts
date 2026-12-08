@@ -20,13 +20,16 @@ export async function GET(req: NextRequest) {
       : category && category !== 'ALL'
       ? { categoryCode: category }
       : {};
-  const [companies, activities] = await Promise.all([
+  const [companies, activities, jobOpenings] = await Promise.all([
     prisma.company.findMany({
       where,
       orderBy: [{ categoryCode: 'asc' }, { companyName: 'asc' }],
     }),
     prisma.followUpActivity.findMany({
       orderBy: [{ activityDate: 'desc' }, { createdAt: 'desc' }],
+    }),
+    prisma.jobOpening.findMany({
+      orderBy: [{ isPrimary: 'desc' }, { createdAt: 'desc' }],
     }),
   ]);
 
@@ -45,7 +48,8 @@ export async function GET(req: NextRequest) {
 
   const companyIds = new Set(companies.map((c) => c.id));
   const filteredActivities = activities.filter((a) => companyIds.has(a.companyId));
-  const buf = buildExportWorkbook(companies, filteredActivities);
+  const filteredJobs = jobOpenings.filter((j) => companyIds.has(j.companyId));
+  const buf = buildExportWorkbook(companies, filteredActivities, filteredJobs);
 
   return new NextResponse(new Uint8Array(buf), {
     status: 200,

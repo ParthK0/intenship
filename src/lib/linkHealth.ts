@@ -44,6 +44,35 @@ export function classifyHttpStatus(
   return { status: 'blocked', message: `HTTP ${httpStatus}` };
 }
 
+export function isBlockedPrivateHost(rawUrl: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return true;
+  }
+  const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  if (
+    host === 'localhost' ||
+    host === '::1' ||
+    host === '0.0.0.0' ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal')
+  ) {
+    return true;
+  }
+  // Block IPv4 private, loopback, and link-local ranges (SSRF guard)
+  const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (ipv4) {
+    const [a, b] = [Number(ipv4[1]), Number(ipv4[2])];
+    if (a === 10 || a === 127 || a === 0) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+  }
+  return false;
+}
+
 export async function checkPublicUrlHealth(
   rawUrl: string,
   timeoutMs: number = 5000
@@ -57,6 +86,16 @@ export async function checkPublicUrlHealth(
       status: 'unreachable',
       httpStatus: null,
       message: 'Invalid URL scheme (must be http/https)',
+      checkedAt,
+    };
+  }
+
+  if (isBlockedPrivateHost(url)) {
+    return {
+      url,
+      status: 'blocked',
+      httpStatus: null,
+      message: 'Blocked private/internal host',
       checkedAt,
     };
   }

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { buildImportPreview } from '@/lib/importer';
+import { getLocalDateString, isValidIsoDate } from '@/lib/dates';
 
 export const maxDuration = 30;
 
@@ -25,6 +26,8 @@ export async function POST(req: NextRequest) {
     const activitiesSheet = formData.get('activitiesSheet')
       ? String(formData.get('activitiesSheet'))
       : null;
+    const rawToday = formData.get('today') ? String(formData.get('today')) : '';
+    const today = isValidIsoDate(rawToday) ? rawToday : getLocalDateString();
 
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
@@ -40,6 +43,7 @@ export async function POST(req: NextRequest) {
       activitiesSheet: activitiesSheet || undefined,
       existingCompanies,
       existingActivityIds,
+      today,
     });
 
     return NextResponse.json({

@@ -45,11 +45,36 @@ export async function POST(
       }
     }
 
+    const hasExistingCompanyRole = Boolean(
+      company.internshipRoleTitle || company.jobUrl
+    );
     const shouldBePrimary =
-      Boolean(body.isPrimary) || company.jobOpenings.length === 0;
+      Boolean(body.isPrimary) ||
+      (company.jobOpenings.length === 0 && !hasExistingCompanyRole);
 
     const job = await prisma.$transaction(async (tx) => {
-      if (shouldBePrimary) {
+      // Preserve existing Excel-imported/manual role as primary JobOpening before adding a 2nd role
+      if (company.jobOpenings.length === 0 && hasExistingCompanyRole) {
+        await tx.jobOpening.create({
+          data: {
+            companyId: id,
+            roleTitle: company.internshipRoleTitle || 'Primary Role',
+            jobUrl: company.jobUrl,
+            jobLocation: company.jobLocation,
+            workMode: company.workMode,
+            indiaApplicantEligibility: company.indiaApplicantEligibility,
+            internshipStatus: company.internshipStatus || 'Open',
+            jobPostedDate: company.jobPostedDate,
+            applicationDeadline: company.applicationDeadline,
+            openingLastVerifiedDate: company.openingLastVerifiedDate,
+            openingSourceUrl: company.openingSourceUrl,
+            applicationStatus: 'Not applied',
+            resumeVersion: company.resumeVersion,
+            pitchAngle: company.pitchAngle,
+            isPrimary: !shouldBePrimary,
+          },
+        });
+      } else if (shouldBePrimary) {
         await tx.jobOpening.updateMany({
           where: { companyId: id },
           data: { isPrimary: false },

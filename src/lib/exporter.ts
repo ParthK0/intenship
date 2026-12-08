@@ -1,5 +1,5 @@
 import * as XLSX from 'xlsx';
-import type { Company, FollowUpActivity } from '@prisma/client';
+import type { Company, FollowUpActivity, JobOpening } from '@prisma/client';
 import {
   CATEGORY_DEFINITIONS,
   COMPANIES_IMPORT_HEADERS,
@@ -10,7 +10,8 @@ import { EXCEL_TO_DB_COMPANY_FIELD } from './companyFields';
 
 export function buildExportWorkbook(
   companies: Company[],
-  activities: FollowUpActivity[]
+  activities: FollowUpActivity[],
+  jobOpenings: JobOpening[] = []
 ): Buffer {
   const wb = XLSX.utils.book_new();
 
@@ -81,6 +82,48 @@ export function buildExportWorkbook(
     header: dropdownKeys,
   });
   XLSX.utils.book_append_sheet(wb, wsDropdowns, 'Dropdown_Lists');
+
+  // 5. Job_Openings (preserves multi-role tracking in backups)
+  const companyMetaById = new Map(
+    companies.map((c) => [c.id, { recordId: c.recordId, companyName: c.companyName }])
+  );
+  const jobHeaders = [
+    'Record_ID',
+    'Company_Name',
+    'Role_Title',
+    'Job_URL',
+    'Job_Location',
+    'Work_Mode',
+    'India_Applicant_Eligibility',
+    'Internship_Status',
+    'Application_Deadline',
+    'Application_Status',
+    'Resume_Version',
+    'Pitch_Angle',
+    'Is_Primary',
+    'Notes',
+  ];
+  const jobRows = jobOpenings.map((j) => {
+    const meta = companyMetaById.get(j.companyId);
+    return {
+      Record_ID: meta?.recordId ?? '',
+      Company_Name: meta?.companyName ?? '',
+      Role_Title: j.roleTitle,
+      Job_URL: j.jobUrl ?? '',
+      Job_Location: j.jobLocation ?? '',
+      Work_Mode: j.workMode ?? '',
+      India_Applicant_Eligibility: j.indiaApplicantEligibility ?? '',
+      Internship_Status: j.internshipStatus ?? '',
+      Application_Deadline: j.applicationDeadline ?? '',
+      Application_Status: j.applicationStatus ?? '',
+      Resume_Version: j.resumeVersion ?? '',
+      Pitch_Angle: j.pitchAngle ?? '',
+      Is_Primary: j.isPrimary ? 'TRUE' : 'FALSE',
+      Notes: j.notes ?? '',
+    };
+  });
+  const wsJobs = XLSX.utils.json_to_sheet(jobRows, { header: jobHeaders });
+  XLSX.utils.book_append_sheet(wb, wsJobs, 'Job_Openings');
 
   return XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }) as Buffer;
 }
