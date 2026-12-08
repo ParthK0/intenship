@@ -1,0 +1,312 @@
+import { describe, it, expect } from 'vitest';
+import fs from 'fs';
+import path from 'path';
+import * as XLSX from 'xlsx';
+import { buildImportPreview } from '../importer';
+import { categorizeCompany } from '../categorize';
+import { computeFollowUpState } from '../followup';
+import { validateAndNormalizeUrl, normalizeCompanyName } from '../url';
+import { buildExportWorkbook } from '../exporter';
+import {
+  createSessionToken,
+  verifyPasswordMatch,
+  verifySessionToken,
+} from '../auth';
+import { COMPANIES_IMPORT_HEADERS } from '../constants';
+import type { Company } from '@prisma/client';
+
+function makeWorkbookBuffer(
+  companyRows: Array<Record<string, unknown>>,
+  activityRows: Array<Record<string, unknown>> = []
+): Buffer {
+  const wb = XLSX.utils.book_new();
+  const wsComp = XLSX.utils.json_to_sheet(companyRows, {
+    header: [...COMPANIES_IMPORT_HEADERS],
+  });
+  XLSX.utils.book_append_sheet(wb, wsComp, 'Companies_Import');
+  const wsAct = XLSX.utils.json_to_sheet(activityRows);
+  XLSX.utils.book_append_sheet(wb, wsAct, 'Follow_Up_Log');
+  return XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }) as Buffer;
+}
+
+describe('Internship CRM Domain & Importer', () => {
+  it('Test 1 & 2: parses canonical template workbook and ignores all blank template rows', () => {
+    const templatePath = path.resolve(
+      process.cwd(),
+      'Internship_CRM_Antigravity_Import_Template.xlsx'
+    );
+    const buf = fs.readFileSync(templatePath);
+    const preview = buildImportPreview(buf, {
+      existingCompanies: [],
+      existingActivityIds: new Set(),
+    });
+
+    expect(preview.companiesSheet).toBe('Companies_Import');
+    expect(preview.activitiesSheet).toBe('Follow_Up_Log');
+    expect(preview.detectedCompanyHeaders.length).toBe(49);
+    expect(preview.missingCompanyHeaders.length).toBe(0);
+    expect(preview.totalCompanyRows).toBe(0);
+    expect(preview.blankRowsIgnored).toBe(500);
+    expect(preview.invalidRows.length).toBe(0);
+  });
+
+  it('Test 3 & 4: categorizes explicit codes, infers unambiguous Country+Band, and sends incomplete/ambiguous rows to REVIEW_REQUIRED without guessing headcount', () => {
+    expect(
+      categorizeCompany({ categoryCode: 'C3_IND_MID', country: 'India', employeeBand: '100-499' })
+        .categoryCode
+    ).toBe('C3_IND_MID');
+
+    expect(
+      categorizeCompany({ categoryCode: '', country: 'India', employeeBand: '10–49' })
+        .categoryCode
+    ).toBe('C5_IND_EARLY');
+
+    expect(
+      categorizeCompany({ categoryCode: '', country: 'United States', employeeBand: '50-4,999' })
+        .categoryCode
+    ).toBe('C6_INT_SCALE');
+
+    expect(
+      categorizeCompany({ categoryCode: '', country: 'Germany', employeeBand: '1-9' })
+        .categoryCode
+    ).toBe('C7_INT_EARLY');
+
+    // Missing employee band must NOT guess from domain/company
+    const missingBand = categorizeCompany({
+      categoryCode: '',
+      country: 'India',
+      employeeBand: '',
+    });
+    expect(missingBand.categoryCode).toBe('REVIEW_REQUIRED');
+    expect(missingBand.reason).toContain('Never guessing headcount');
+
+    // Ambiguous India + 5,000+ -> REVIEW_REQUIRED
+    const ambiguous = categorizeCompany({
+      categoryCode: '',
+      country: 'India',
+      employeeBand: '5,000+',
+    });
+    expect(ambiguous.categoryCode).toBe('REVIEW_REQUIRED');
+  });
+
+  it('Test 5 & 6: normalizes official URLs, rejects LinkedIn as primary domain identity, and detects duplicates accurately', () => {
+    const norm = validateAndNormalizeUrl('https://WWW.Example.com/?utm_source=chatgpt&ref=1');
+    expect(norm.valid).toBe(true);
+    expect(norm.normalizedDomain).toBe('example.com');
+    expect(norm.normalizedUrl).toBe('https://example.com');
+    expect(norm.isNonOfficialIdentityDomain).toBe(false);
+
+    const li = validateAndNormalizeUrl('https://www.linkedin.com/company/acme');
+    expect(li.valid).toBe(true);
+    expect(li.isNonOfficialIdentityDomain).toBe(true);
+
+    const bad = validateAndNormalizeUrl('ftp://invalid.com');
+    expect(bad.valid).toBe(false);
+
+    const existingCompany = {
+      id: 'c1',
+      recordId: 'CMP-001',
+      companyName: 'Hasura',
+      websiteUrl: 'https://hasura.io',
+      normalizedDomain: 'hasura.io',
+      normalizedWebsiteUrl: 'https://hasura.io',
+      normalizedName: normalizeCompanyName('Hasura'),
+      normalizedCountry: 'india',
+      country: 'India',
+      categoryCode: 'C3_IND_MID',
+      manuallyEditedFields: JSON.stringify(['ownerNotes']),
+      ownerNotes: 'Manually researched CTO',
+      outreachStatus: 'Email sent',
+    } as unknown as Company;
+
+    const batchBuf = makeWorkbookBuffer([
+      {
+        ' Company_Name ': 'Hasura Technologies',
+        'website_url ': 'https://www.hasura.io/?utm_source=test',
+        Country: 'India',
+        Employee_Band: '100-499',
+        Owner_Notes: 'From sheet',
+      },
+      {
+        Company_Name: 'Bad Url Corp',
+        Website_URL: 'not-a-url',
+      },
+    ]);
+
+    const preview = buildImportPreview(batchBuf, {
+      existingCompanies: [existingCompany],
+      existingActivityIds: new Set(),
+    });
+
+    expect(preview.duplicates.length).toBe(1);
+    expect(preview.duplicates[0].matchType).toBe('domain');
+    expect(
+      preview.duplicates[0].diffs.some(
+        (d) => d.field === 'ownerNotes' && d.isManuallyEdited
+      )
+    ).toBe(true);
+    expect(preview.invalidRows.length).toBe(1);
+    expect(preview.invalidRows[0].identifier).toBe('Bad Url Corp');
+  });
+
+  it('Test 7, 8, 9, 10: computes +7/+14 follow-up dates, stops on reply, updates due/overdue, and suggests move-on after FU2+7d', () => {
+    // +7 and +14 defaults
+    const s1 = computeFollowUpState({
+      outreachStatus: 'Email sent',
+      firstContactDate: '2026-12-01',
+      followUp1Due: null,
+      followUp1Status: 'Not due',
+      followUp2Due: null,
+      followUp2Status: 'Not due',
+      nextFollowUpDate: null,
+      followUpStatus: 'Not started',
+      outcome: 'Pending',
+      today: '2026-12-08',
+    });
+    expect(s1.followUp1Due).toBe('2026-12-08');
+    expect(s1.followUp2Due).toBe('2026-12-15');
+    expect(s1.followUp1Status).toBe('Due');
+    expect(s1.isDueToday).toBe(true);
+    expect(s1.isOverdue).toBe(false);
+
+    // Overdue check
+    const sOverdue = computeFollowUpState({
+      ...s1,
+      today: '2026-12-10',
+    });
+    expect(sOverdue.isOverdue).toBe(true);
+    expect(sOverdue.daysOverdue).toBe(2);
+
+    // FU1 sent keeps FU2 scheduled
+    const sFu1Sent = computeFollowUpState({
+      ...s1,
+      followUp1Status: 'Sent',
+      today: '2026-12-10',
+    });
+    expect(sFu1Sent.followUp2Due).toBe('2026-12-15');
+    expect(sFu1Sent.nextFollowUpDate).toBe('2026-12-15');
+    expect(sFu1Sent.followUpStatus).toBe('Follow-up 1 sent');
+
+    // Reply stops reminders
+    const sReply = computeFollowUpState({
+      ...sFu1Sent,
+      outreachStatus: 'Replied',
+      today: '2026-12-12',
+    });
+    expect(sReply.followUpStatus).toBe('Reply received - stop');
+    expect(sReply.followUp2Status).toBe('Cancelled');
+    expect(sReply.nextFollowUpDate).toBeNull();
+
+    // FU2 sent + 7 days -> moveOnSuggested without auto-closing
+    const sFu2Wait = computeFollowUpState({
+      outreachStatus: 'Email sent',
+      firstContactDate: '2026-11-10',
+      followUp1Due: '2026-11-17',
+      followUp1Status: 'Sent',
+      followUp2Due: '2026-11-24',
+      followUp2Status: 'Sent',
+      followUp2SentDate: '2026-11-24',
+      nextFollowUpDate: null,
+      followUpStatus: 'Follow-up 2 sent',
+      outcome: 'Pending',
+      today: '2026-12-01',
+    });
+    expect(sFu2Wait.moveOnEligibleDate).toBe('2026-12-01');
+    expect(sFu2Wait.moveOnSuggested).toBe(true);
+    expect(sFu2Wait.followUpStatus).toBe('Follow-up 2 sent');
+  });
+
+  it('Test 11: exported workbook re-imports cleanly with zero new duplicates', () => {
+    const c = {
+      id: 'db-1',
+      recordId: 'CMP-900',
+      dateAdded: '2026-12-01',
+      companyName: 'Browserbase',
+      websiteUrl: 'https://browserbase.com',
+      careersUrl: 'https://browserbase.com/careers',
+      companyLinkedInUrl: null,
+      categoryCode: 'C7_INT_EARLY',
+      country: 'United States',
+      cityOrRegion: 'San Francisco',
+      employeeBand: '10-49',
+      employeeCountEstimate: '25',
+      headcountSourceUrl: null,
+      industry: 'Developer Tools',
+      productOrServiceDesc: 'Headless browser infra',
+      relevantTeamsOrRoles: 'Platform',
+      techStackOrTools: 'TypeScript, Go',
+      whyCompanyFitsProfile: 'Strong infra engineering',
+      internshipStatus: 'No internship opening found',
+      internshipRoleTitle: null,
+      jobUrl: null,
+      jobLocation: null,
+      workMode: 'Remote',
+      indiaApplicantEligibility: 'Unclear',
+      jobPostedDate: null,
+      applicationDeadline: null,
+      openingLastVerifiedDate: '2026-12-01',
+      openingSourceUrl: null,
+      contactName: null,
+      contactTitle: null,
+      contactLinkedInUrl: null,
+      publicProfessionalEmail: null,
+      emailVerificationStatus: 'Not publicly available',
+      recommendedContactRole: 'CTO',
+      recommendedContactChannel: 'LinkedIn',
+      priority: 'High',
+      outreachStatus: 'Not contacted',
+      firstContactDate: null,
+      followUp1Due: null,
+      followUp1Status: 'Not due',
+      followUp2Due: null,
+      followUp2Status: 'Not due',
+      nextFollowUpDate: null,
+      followUpStatus: 'Not started',
+      outcome: 'Pending',
+      lastUpdatedDate: '2026-12-01',
+      researchSourceUrl1: null,
+      researchSourceUrl2: null,
+      researchNotes: null,
+      ownerNotes: null,
+      normalizedDomain: 'browserbase.com',
+      normalizedWebsiteUrl: 'https://browserbase.com',
+      normalizedName: 'browserbase',
+      normalizedCountry: 'united states',
+      classificationReason: null,
+      manuallyEditedFields: '[]',
+      urlWarningsJson: '[]',
+      moveOnSuggested: false,
+      importBatchId: null,
+      importedAt: null,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    } as Company;
+
+    const exportedBuf = buildExportWorkbook([c], []);
+    const reimportPreview = buildImportPreview(exportedBuf, {
+      existingCompanies: [c],
+      existingActivityIds: new Set(),
+    });
+
+    expect(reimportPreview.validNewCompanies.length).toBe(0);
+    expect(reimportPreview.invalidRows.length).toBe(0);
+    expect(reimportPreview.duplicates.length).toBe(1);
+    expect(reimportPreview.duplicates[0].matchType).toBe('record_id');
+    expect(reimportPreview.duplicates[0].recommendedAction).toBe('skip');
+  });
+
+  it('Auth: signs, verifies, and rejects invalid or expired session tokens and mismatched passcodes', async () => {
+    const secret = 'super-secret-passcode';
+    expect(await verifyPasswordMatch('super-secret-passcode', secret)).toBe(true);
+    expect(await verifyPasswordMatch('wrong-passcode', secret)).toBe(false);
+
+    const token = await createSessionToken(secret, 3600);
+    expect(await verifySessionToken(token, secret)).toBe(true);
+    expect(await verifySessionToken(token, 'other-secret')).toBe(false);
+    expect(await verifySessionToken(`${token}0`, secret)).toBe(false);
+
+    const expiredToken = await createSessionToken(secret, -10);
+    expect(await verifySessionToken(expiredToken, secret)).toBe(false);
+  });
+});
+
