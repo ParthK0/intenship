@@ -1,0 +1,150 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ImportBatch {
+  id                      String   @id @default(cuid())
+  filename                String
+  companiesSheet          String?
+  activitiesSheet         String?
+  totalRows               Int
+  importedCount           Int      @default(0)
+  updatedCount            Int      @default(0)
+  skippedCount            Int      @default(0)
+  invalidCount            Int      @default(0)
+  activitiesImportedCount Int      @default(0)
+  errorsJson              String   @default("[]")
+  summaryJson             String   @default("{}")
+  createdAt               DateTime @default(now())
+
+  companies  Company[]
+  activities FollowUpActivity[]
+}
+
+model Company {
+  id                         String   @id @default(cuid())
+  recordId                   String   @unique
+  dateAdded                  String?
+  companyName                String
+  websiteUrl                 String?
+  careersUrl                 String?
+  companyLinkedInUrl         String?
+  categoryCode               String   @default("REVIEW_REQUIRED")
+  country                    String?
+  cityOrRegion               String?
+  employeeBand               String?
+  employeeCountEstimate      String?
+  headcountSourceUrl         String?
+  industry                   String?
+  productOrServiceDesc       String?
+  relevantTeamsOrRoles       String?
+  techStackOrTools           String?
+  whyCompanyFitsProfile      String?
+  internshipStatus           String   @default("Not checked")
+  internshipRoleTitle        String?
+  jobUrl                     String?
+  jobLocation                String?
+  workMode                   String?
+  indiaApplicantEligibility  String?
+  jobPostedDate              String?
+  applicationDeadline        String?
+  openingLastVerifiedDate    String?
+  openingSourceUrl           String?
+  contactName                String?
+  contactTitle               String?
+  contactLinkedInUrl         String?
+  publicProfessionalEmail    String?
+  emailVerificationStatus    String?
+  recommendedContactRole     String?
+  recommendedContactChannel  String?
+  priority                   String   @default("Medium")
+  outreachStatus             String   @default("Not contacted")
+  firstContactDate           String?
+  followUp1Due               String?
+  followUp1Status            String   @default("Not due")
+  followUp2Due               String?
+  followUp2Status            String   @default("Not due")
+  nextFollowUpDate           String?
+  followUpStatus             String   @default("Not started")
+  outcome                    String   @default("Pending")
+  lastUpdatedDate            String?
+  researchSourceUrl1         String?
+  researchSourceUrl2         String?
+  researchNotes              String?
+  ownerNotes                 String?
+
+  // Internal normalization, classification & audit fields
+  normalizedDomain           String?
+  normalizedWebsiteUrl       String?
+  normalizedName             String
+  normalizedCountry          String?
+  classificationReason       String?
+  manuallyEditedFields       String   @default("[]")
+  urlWarningsJson            String   @default("[]")
+  moveOnSuggested            Boolean  @default(false)
+  importBatchId              String?
+  importedAt                 DateTime?
+  createdAt                  DateTime @default(now())
+  updatedAt                  DateTime @updatedAt
+
+  importBatch ImportBatch?       @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
+  activities  FollowUpActivity[]
+  changeLogs  CompanyChangeLog[]
+
+  @@index([normalizedDomain])
+  @@index([normalizedName, normalizedCountry])
+  @@index([categoryCode])
+  @@index([outreachStatus])
+  @@index([nextFollowUpDate])
+}
+
+model FollowUpActivity {
+  id                  String   @id @default(cuid())
+  activityId          String   @unique
+  companyId           String
+  recordId            String?
+  companyName         String
+  activityDate        String?
+  activityType        String
+  channel             String?
+  contactName         String?
+  contactRole         String?
+  contactDetail       String?
+  subjectOrMessageRef String?
+  activitySummary     String?
+  replyStatus         String?
+  nextAction          String?
+  nextFollowUpDate    String?
+  outcome             String?
+  proofOrThreadUrl    String?
+  notes               String?
+  importBatchId       String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  company     Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  importBatch ImportBatch? @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
+
+  @@index([companyId])
+  @@index([activityDate])
+}
+
+model CompanyChangeLog {
+  id        String   @id @default(cuid())
+  companyId String
+  field     String
+  oldValue  String?
+  newValue  String?
+  source    String   @default("manual")
+  createdAt DateTime @default(now())
+
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+}
+
