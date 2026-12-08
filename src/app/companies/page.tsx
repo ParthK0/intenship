@@ -56,7 +56,6 @@ function CompaniesContent() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
 
-  // Sync URL query params into state when sidebar category link changes
   useEffect(() => {
     setCategory(searchParams.get('category') || 'ALL');
     setInternshipStatus(searchParams.get('internshipStatus') || '');
@@ -121,16 +120,18 @@ function CompaniesContent() {
   }
 
   const activeCatMeta = CATEGORY_DEFINITIONS.find((c) => c.code === category);
+  const filterSelectClass =
+    'rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-100 focus:border-indigo-400 focus:outline-none';
 
   return (
     <div className="space-y-4">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">
+          <h1 className="text-xl font-semibold text-slate-100">
             {activeCatMeta ? `${activeCatMeta.code} — ${activeCatMeta.name}` : 'Company Database'}
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-400">
             {activeCatMeta
               ? `${activeCatMeta.geography} · Band: ${activeCatMeta.typicalEmployeeBand} · ${activeCatMeta.notes}`
               : 'Search, filter, sort, and click any company row to inspect details and log outreach.'}
@@ -140,14 +141,14 @@ function CompaniesContent() {
           <button
             type="button"
             onClick={() => setAddOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
           >
             <Plus className="h-3.5 w-3.5" />
             Add Company
           </button>
           <Link
             href="/import"
-            className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500"
           >
             <Upload className="h-3.5 w-3.5" />
             Import .xlsx
@@ -156,14 +157,14 @@ function CompaniesContent() {
       </div>
 
       {/* Category Filter Tabs */}
-      <div className="flex flex-wrap gap-1.5 border-b border-slate-200 pb-3">
+      <div className="flex flex-wrap gap-1.5 border-b border-slate-800 pb-3">
         <button
           type="button"
           onClick={() => selectCategory('ALL')}
           className={`rounded-md px-2.5 py-1 text-xs font-medium ${
             category === 'ALL'
-              ? 'bg-slate-900 text-white'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+              ? 'bg-indigo-600 text-white'
+              : 'border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'
           }`}
         >
           All Categories
@@ -178,10 +179,10 @@ function CompaniesContent() {
               onClick={() => selectCategory(cat.code)}
               className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
                 active
-                  ? 'bg-slate-900 text-white'
+                  ? 'bg-indigo-600 text-white'
                   : isReview
-                  ? 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                  ? 'border border-amber-800/80 bg-amber-950/60 text-amber-300 hover:bg-amber-950'
+                  : 'border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'
               }`}
             >
               {isReview && <AlertTriangle className="h-3 w-3" />}
@@ -192,22 +193,22 @@ function CompaniesContent() {
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="rounded-lg border border-slate-200 bg-white p-3">
+      <div className="rounded-lg border border-slate-800 bg-slate-900 p-3">
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8">
           <div className="relative lg:col-span-2">
-            <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-400" />
+            <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-500" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search company, role, tech, notes..."
-              className="w-full rounded-md border border-slate-300 py-1.5 pl-8 pr-3 text-xs focus:border-slate-900 focus:outline-none"
+              className="w-full rounded-md border border-slate-700 bg-slate-950 py-1.5 pl-8 pr-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none"
             />
           </div>
 
           <select
             value={country}
             onChange={(e) => setCountry(e.target.value)}
-            className="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs"
+            className={filterSelectClass}
           >
             <option value="">All Countries</option>
             {facets.countries.map((c) => (
@@ -220,7 +221,7 @@ function CompaniesContent() {
           <select
             value={employeeBand}
             onChange={(e) => setEmployeeBand(e.target.value)}
-            className="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs"
+            className={filterSelectClass}
           >
             <option value="">All Bands</option>
             {facets.employeeBands.map((b) => (
@@ -233,7 +234,7 @@ function CompaniesContent() {
           <select
             value={internshipStatus}
             onChange={(e) => setInternshipStatus(e.target.value)}
-            className="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs"
+            className={filterSelectClass}
           >
             <option value="">All Internship Statuses</option>
             {DROPDOWNS.Internship_Status.map((s) => (
@@ -246,7 +247,7 @@ function CompaniesContent() {
           <select
             value={outreachStatus}
             onChange={(e) => setOutreachStatus(e.target.value)}
-            className="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs"
+            className={filterSelectClass}
           >
             <option value="">All Outreach Statuses</option>
             {DROPDOWNS.Outreach_Status.map((s) => (
@@ -259,7 +260,7 @@ function CompaniesContent() {
           <select
             value={priority}
             onChange={(e) => setPriority(e.target.value)}
-            className="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs"
+            className={filterSelectClass}
           >
             <option value="">All Priorities</option>
             {DROPDOWNS.Priority.map((p) => (
@@ -272,7 +273,7 @@ function CompaniesContent() {
           <select
             value={followUpQueue}
             onChange={(e) => setFollowUpQueue(e.target.value)}
-            className="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs"
+            className={filterSelectClass}
           >
             <option value="">All Follow-up States</option>
             <option value="due_today">Due Today</option>
@@ -284,7 +285,7 @@ function CompaniesContent() {
         </div>
 
         {(search || country || employeeBand || industry || internshipStatus || priority || outreachStatus || followUpQueue) && (
-          <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
+          <div className="mt-2 flex items-center justify-between text-xs text-slate-400">
             <span className="flex items-center gap-1">
               <Filter className="h-3 w-3" />
               Showing {companies.length} filtered record(s)
@@ -301,7 +302,7 @@ function CompaniesContent() {
                 setOutreachStatus('');
                 setFollowUpQueue('');
               }}
-              className="font-medium text-indigo-600 hover:underline"
+              className="font-medium text-indigo-400 hover:underline"
             >
               Clear filters
             </button>
@@ -310,10 +311,10 @@ function CompaniesContent() {
       </div>
 
       {/* Data Table */}
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+      <div className="overflow-hidden rounded-lg border border-slate-800 bg-slate-900">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <thead className="border-b border-slate-800 bg-slate-950/70 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               <tr>
                 {[
                   { key: 'companyName', label: 'Company' },
@@ -336,7 +337,7 @@ function CompaniesContent() {
                       <button
                         type="button"
                         onClick={() => toggleSort(col.key)}
-                        className="inline-flex items-center gap-1 hover:text-slate-900"
+                        className="inline-flex items-center gap-1 hover:text-slate-100"
                       >
                         {col.label}
                         <ArrowUpDown className="h-3 w-3 opacity-60" />
@@ -346,10 +347,10 @@ function CompaniesContent() {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-800">
               {loading ? (
                 <tr>
-                  <td colSpan={12} className="px-4 py-12 text-center text-slate-500">
+                  <td colSpan={12} className="px-4 py-12 text-center text-slate-400">
                     Loading companies...
                   </td>
                 </tr>
@@ -366,30 +367,30 @@ function CompaniesContent() {
                     <tr
                       key={c.id}
                       onClick={() => setSelectedId(c.id)}
-                      className="cursor-pointer transition-colors hover:bg-slate-50"
+                      className="cursor-pointer transition-colors hover:bg-slate-800/60"
                     >
-                      <td className="px-3 py-2.5 font-medium text-slate-900">
+                      <td className="px-3 py-2.5 font-medium text-slate-100">
                         <div className="max-w-[180px] truncate">{c.companyName}</div>
-                        <div className="font-mono text-[10px] text-slate-400">
+                        <div className="font-mono text-[10px] text-slate-500">
                           {c.recordId}
                         </div>
                       </td>
                       <td className="whitespace-nowrap px-3 py-2.5">
                         <CategoryBadge code={c.categoryCode} />
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-slate-700">
+                      <td className="whitespace-nowrap px-3 py-2.5 text-slate-300">
                         {c.country || '—'}
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-slate-700">
+                      <td className="whitespace-nowrap px-3 py-2.5 text-slate-300">
                         {c.employeeBand || '—'}
                       </td>
-                      <td className="px-3 py-2.5 text-slate-600">
+                      <td className="px-3 py-2.5 text-slate-400">
                         <div className="max-w-[140px] truncate">{c.industry || '—'}</div>
                       </td>
                       <td className="whitespace-nowrap px-3 py-2.5">
                         <InternshipStatusBadge status={c.internshipStatus} />
                       </td>
-                      <td className="px-3 py-2.5 text-slate-700">
+                      <td className="px-3 py-2.5 text-slate-300">
                         <div className="max-w-[160px] truncate">
                           {c.internshipRoleTitle || '—'}
                         </div>
@@ -402,16 +403,16 @@ function CompaniesContent() {
                       <td className="whitespace-nowrap px-3 py-2.5">
                         <SafeExternalLink url={c.websiteUrl} />
                       </td>
-                      <td className="px-3 py-2.5 text-slate-700">
+                      <td className="px-3 py-2.5 text-slate-300">
                         {c.contactName ? (
                           <div>
-                            <div className="font-medium text-slate-900">{c.contactName}</div>
-                            <div className="text-[11px] text-slate-500">
+                            <div className="font-medium text-slate-100">{c.contactName}</div>
+                            <div className="text-[11px] text-slate-400">
                               {c.contactTitle || c.recommendedContactRole || ''}
                             </div>
                           </div>
                         ) : (
-                          <div className="text-[11px] text-slate-500">
+                          <div className="text-[11px] text-slate-400">
                             {c.recommendedContactRole
                               ? `Role: ${c.recommendedContactRole}`
                               : 'Not researched'}
@@ -426,19 +427,19 @@ function CompaniesContent() {
                       </td>
                       <td className="whitespace-nowrap px-3 py-2.5">
                         {fu?.moveOnSuggested ? (
-                          <span className="rounded bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                          <span className="rounded border border-amber-800/80 bg-amber-950/70 px-2 py-0.5 text-[11px] font-medium text-amber-300">
                             Confirm move on
                           </span>
                         ) : fu?.isOverdue ? (
-                          <span className="rounded bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-700">
+                          <span className="rounded border border-rose-800/80 bg-rose-950/70 px-2 py-0.5 text-[11px] font-medium text-rose-300">
                             {fu.nextFollowUpDate} ({fu.daysOverdue}d late)
                           </span>
                         ) : fu?.isDueToday ? (
-                          <span className="rounded bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700">
+                          <span className="rounded border border-amber-800/80 bg-amber-950/70 px-2 py-0.5 text-[11px] font-medium text-amber-300">
                             Today ({fu.nextFollowUpDate})
                           </span>
                         ) : (
-                          <span className="text-slate-600">
+                          <span className="text-slate-400">
                             {fu?.nextFollowUpDate || fu?.followUpStatus || '—'}
                           </span>
                         )}
@@ -468,9 +469,8 @@ function CompaniesContent() {
 
 export default function CompaniesPage() {
   return (
-    <Suspense fallback={<div className="p-6 text-sm text-slate-500">Loading...</div>}>
+    <Suspense fallback={<div className="p-6 text-sm text-slate-400">Loading...</div>}>
       <CompaniesContent />
     </Suspense>
   );
 }
-

@@ -32,24 +32,24 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const navLinkClass = (active: boolean) =>
     `flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
       active
-        ? 'bg-slate-900 text-white'
-        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+        ? 'bg-indigo-600 text-white'
+        : 'text-slate-300 hover:bg-slate-800 hover:text-white'
     }`;
 
   return (
     <div className="flex h-full flex-col justify-between">
       <div className="space-y-6">
         <div className="px-3 pt-1">
-          <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-slate-900 text-xs font-bold text-white">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-indigo-600 text-xs font-bold text-white">
               IC
             </div>
             <div>
-              <div className="text-sm font-semibold text-slate-900 leading-tight">
+              <div className="text-sm font-semibold text-slate-100 leading-tight">
                 Internship CRM
               </div>
-              <div className="text-[11px] text-slate-500">
-                Local-first manual outreach
+              <div className="text-[11px] text-slate-400">
+                Manual outreach tracker
               </div>
             </div>
           </div>
@@ -91,7 +91,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         </nav>
 
         <div>
-          <div className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <div className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Categories
           </div>
           <nav className="space-y-0.5">
@@ -105,10 +105,10 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                   onClick={onNavigate}
                   className={`flex items-center justify-between rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                     isActive
-                      ? 'bg-slate-900 text-white'
+                      ? 'bg-indigo-600 text-white'
                       : isReview
-                      ? 'text-amber-700 hover:bg-amber-50'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      ? 'text-amber-300 hover:bg-amber-950/60'
+                      : 'text-slate-300 hover:bg-slate-800 hover:text-white'
                   }`}
                 >
                   <span className="flex items-center gap-2 truncate">
@@ -128,36 +128,36 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         </div>
       </div>
 
-      <div className="space-y-3 border-t border-slate-200 pt-4">
+      <div className="space-y-3 border-t border-slate-800 pt-4">
         <div className="px-2">
-          <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             Backup Export
           </div>
           <div className="grid grid-cols-2 gap-1.5">
             <a
               href="/api/export?format=xlsx"
-              className="flex items-center justify-center gap-1 rounded border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="flex items-center justify-center gap-1 rounded border border-slate-700 bg-slate-800 px-2 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
             >
               <Download className="h-3 w-3" />
               .xlsx
             </a>
             <a
               href="/api/export?format=csv"
-              className="flex items-center justify-center gap-1 rounded border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="flex items-center justify-center gap-1 rounded border border-slate-700 bg-slate-800 px-2 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
             >
               <Download className="h-3 w-3" />
               .csv
             </a>
           </div>
         </div>
-        <div className="flex items-start gap-2 rounded-md bg-slate-100 px-2.5 py-2 text-[11px] text-slate-600">
-          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+        <div className="flex items-start gap-2 rounded-md border border-slate-800 bg-slate-950/70 px-2.5 py-2 text-[11px] text-slate-400">
+          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
           <span>Manual outreach only. No auto-emails or scraping.</span>
         </div>
         <button
           type="button"
           onClick={handleSignOut}
-          className="flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+          className="flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
         >
           <LogOut className="h-3.5 w-3.5" />
           Lock / Sign Out
@@ -176,19 +176,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-slate-950 text-slate-100">
       {/* Mobile Header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white px-4 py-2.5 lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-800 bg-slate-900 px-4 py-2.5 lg:hidden">
         <div className="flex items-center gap-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded bg-slate-900 text-xs font-bold text-white">
+          <div className="flex h-6 w-6 items-center justify-center rounded bg-indigo-600 text-xs font-bold text-white">
             IC
           </div>
-          <span className="text-sm font-semibold">Internship CRM</span>
+          <span className="text-sm font-semibold text-slate-100">Internship CRM</span>
         </div>
         <button
           type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="rounded-md p-1.5 text-slate-600 hover:bg-slate-100"
+          className="rounded-md p-1.5 text-slate-300 hover:bg-slate-800"
           aria-label="Toggle navigation"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -199,10 +199,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {mobileOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-900/40"
+            className="fixed inset-0 bg-black/70"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-50 w-64 bg-white p-4 shadow-xl">
+          <aside className="relative z-50 w-64 border-r border-slate-800 bg-slate-900 p-4 shadow-2xl">
             <Suspense fallback={null}>
               <SidebarContent onNavigate={() => setMobileOpen(false)} />
             </Suspense>
@@ -212,7 +212,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex">
         {/* Desktop Sidebar */}
-        <aside className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-60 lg:flex-col lg:border-r lg:border-slate-200 lg:bg-white lg:p-3">
+        <aside className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-60 lg:flex-col lg:border-r lg:border-slate-800 lg:bg-slate-900 lg:p-3">
           <Suspense fallback={null}>
             <SidebarContent />
           </Suspense>
@@ -228,4 +228,3 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     </div>
   );
 }
-

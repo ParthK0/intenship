@@ -149,7 +149,6 @@ export default function ImportPage() {
       } else {
         setCommittedBatch(json.batch);
         await loadBatches();
-        // Refresh preview against updated DB so user sees idempotent state if re-run
         await runPreview(file, companiesSheet, activitiesSheet);
         setCommittedBatch(json.batch);
       }
@@ -163,22 +162,22 @@ export default function ImportPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Excel Workbook Importer</h1>
-        <p className="text-sm text-slate-500">
-          Upload an <code className="font-mono text-xs">.xlsx</code> file matching the canonical template. Preview validation, categorisation, and duplicate matches before writing to the database.
+        <h1 className="text-xl font-semibold text-slate-100">Excel Workbook Importer</h1>
+        <p className="text-sm text-slate-400">
+          Upload an <code className="font-mono text-xs text-slate-300">.xlsx</code> file matching the canonical template. Preview validation, categorisation, and duplicate matches before writing to the database.
         </p>
       </div>
 
       {/* Step 1: Upload */}
-      <section className="rounded-lg border border-slate-200 bg-white p-5">
+      <section className="rounded-lg border border-slate-800 bg-slate-900 p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <label className="flex cursor-pointer items-center gap-3 rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 px-5 py-4 hover:border-slate-400 hover:bg-slate-100/70 flex-1">
-            <Upload className="h-5 w-5 text-slate-500 shrink-0" />
+          <label className="flex flex-1 cursor-pointer items-center gap-3 rounded-lg border-2 border-dashed border-slate-700 bg-slate-950/60 px-5 py-4 hover:border-slate-500 hover:bg-slate-800/40">
+            <Upload className="h-5 w-5 shrink-0 text-slate-400" />
             <div>
-              <div className="text-sm font-medium text-slate-900">
+              <div className="text-sm font-medium text-slate-100">
                 {file ? file.name : 'Choose .xlsx workbook to preview'}
               </div>
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-slate-400">
                 Supports Companies_Import and Follow_Up_Log sheets; blank template rows are ignored automatically.
               </div>
             </div>
@@ -193,7 +192,7 @@ export default function ImportPage() {
           {preview && (
             <div className="grid grid-cols-1 gap-2 sm:w-80">
               <div>
-                <label className="block text-[11px] font-medium text-slate-600">
+                <label className="block text-[11px] font-medium text-slate-400">
                   Companies Sheet
                 </label>
                 <select
@@ -203,7 +202,7 @@ export default function ImportPage() {
                     setCompaniesSheet(next);
                     if (file) runPreview(file, next, activitiesSheet);
                   }}
-                  className="mt-0.5 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                  className="mt-0.5 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100"
                 >
                   <option value="">(None)</option>
                   {preview.sheetNames.map((s) => (
@@ -214,7 +213,7 @@ export default function ImportPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-600">
+                <label className="block text-[11px] font-medium text-slate-400">
                   Follow-Up Log Sheet
                 </label>
                 <select
@@ -224,7 +223,7 @@ export default function ImportPage() {
                     setActivitiesSheet(next);
                     if (file) runPreview(file, companiesSheet, next);
                   }}
-                  className="mt-0.5 w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                  className="mt-0.5 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100"
                 >
                   <option value="">(None)</option>
                   {preview.sheetNames.map((s) => (
@@ -239,21 +238,21 @@ export default function ImportPage() {
         </div>
 
         {loadingPreview && (
-          <div className="mt-4 flex items-center gap-2 text-xs text-slate-600">
+          <div className="mt-4 flex items-center gap-2 text-xs text-slate-300">
             <RefreshCw className="h-3.5 w-3.5 animate-spin" />
             Parsing and validating workbook...
           </div>
         )}
         {error && (
-          <div className="mt-4 flex items-center gap-2 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+          <div className="mt-4 flex items-center gap-2 rounded-md border border-rose-800 bg-rose-950/70 px-3 py-2 text-xs text-rose-300">
             <AlertCircle className="h-4 w-4 shrink-0" />
             {error}
           </div>
         )}
         {committedBatch && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-900">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-emerald-800 bg-emerald-950/60 px-4 py-3 text-xs text-emerald-200">
             <div className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
               <span>
                 Import batch saved for <strong>{committedBatch.filename}</strong>:{' '}
                 {committedBatch.importedCount} imported, {committedBatch.updatedCount} updated,{' '}
@@ -262,7 +261,7 @@ export default function ImportPage() {
             </div>
             <Link
               href="/companies"
-              className="inline-flex items-center gap-1 font-semibold text-emerald-800 hover:underline"
+              className="inline-flex items-center gap-1 font-semibold text-emerald-300 hover:underline"
             >
               View Companies <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -274,53 +273,53 @@ export default function ImportPage() {
       {preview && (
         <div className="space-y-5">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            <div className="rounded-lg border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] text-slate-500">Non-blank Rows</div>
-              <div className="mt-1 text-xl font-semibold text-slate-900">
+            <div className="rounded-lg border border-slate-800 bg-slate-900 p-3.5">
+              <div className="text-[11px] text-slate-400">Non-blank Rows</div>
+              <div className="mt-1 text-xl font-semibold text-slate-100">
                 {preview.totalCompanyRows}
               </div>
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[11px] text-slate-500">
                 {preview.blankRowsIgnored} blank ignored
               </div>
             </div>
-            <div className="rounded-lg border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] text-slate-500">Valid New</div>
-              <div className="mt-1 text-xl font-semibold text-emerald-700">
+            <div className="rounded-lg border border-slate-800 bg-slate-900 p-3.5">
+              <div className="text-[11px] text-slate-400">Valid New</div>
+              <div className="mt-1 text-xl font-semibold text-emerald-400">
                 {preview.validNewCompanies.length}
               </div>
             </div>
-            <div className="rounded-lg border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] text-slate-500">Duplicates Found</div>
-              <div className="mt-1 text-xl font-semibold text-amber-700">
+            <div className="rounded-lg border border-slate-800 bg-slate-900 p-3.5">
+              <div className="text-[11px] text-slate-400">Duplicates Found</div>
+              <div className="mt-1 text-xl font-semibold text-amber-400">
                 {preview.duplicates.length}
               </div>
             </div>
-            <div className="rounded-lg border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] text-slate-500">Invalid Rows</div>
-              <div className="mt-1 text-xl font-semibold text-rose-700">
+            <div className="rounded-lg border border-slate-800 bg-slate-900 p-3.5">
+              <div className="text-[11px] text-slate-400">Invalid Rows</div>
+              <div className="mt-1 text-xl font-semibold text-rose-400">
                 {preview.invalidRows.length}
               </div>
             </div>
-            <div className="rounded-lg border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] text-slate-500">Activity Rows</div>
-              <div className="mt-1 text-xl font-semibold text-indigo-700">
+            <div className="rounded-lg border border-slate-800 bg-slate-900 p-3.5">
+              <div className="text-[11px] text-slate-400">Activity Rows</div>
+              <div className="mt-1 text-xl font-semibold text-indigo-400">
                 {preview.validActivities.filter((a) => !a.isDuplicateActivity).length}
               </div>
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[11px] text-slate-500">
                 {preview.duplicateActivityCount} already logged
               </div>
             </div>
-            <div className="rounded-lg border border-slate-200 bg-white p-3.5">
-              <div className="text-[11px] text-slate-500">Headers Matched</div>
-              <div className="mt-1 text-xl font-semibold text-slate-800">
+            <div className="rounded-lg border border-slate-800 bg-slate-900 p-3.5">
+              <div className="text-[11px] text-slate-400">Headers Matched</div>
+              <div className="mt-1 text-xl font-semibold text-slate-200">
                 {preview.detectedCompanyHeaders.length}/49
               </div>
             </div>
           </div>
 
           {/* Fields Preview */}
-          <div className="rounded-lg border border-slate-200 bg-white p-4 text-xs">
-            <div className="font-semibold text-slate-800">
+          <div className="rounded-lg border border-slate-800 bg-slate-900 p-4 text-xs">
+            <div className="font-semibold text-slate-200">
               Fields populated in this batch ({preview.fieldsToImport.length})
             </div>
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -330,7 +329,7 @@ export default function ImportPage() {
                 preview.fieldsToImport.map((f) => (
                   <span
                     key={f}
-                    className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-700"
+                    className="rounded border border-slate-700 bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-slate-300"
                   >
                     {f}
                   </span>
@@ -341,9 +340,9 @@ export default function ImportPage() {
 
           {/* Invalid Rows & Downloadable Error Report */}
           {preview.invalidRows.length > 0 && (
-            <section className="rounded-lg border border-rose-200 bg-white p-4">
+            <section className="rounded-lg border border-rose-800/80 bg-slate-900 p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-sm font-semibold text-rose-800">
+                <div className="flex items-center gap-2 text-sm font-semibold text-rose-300">
                   <AlertCircle className="h-4 w-4" />
                   Validation Errors ({preview.invalidRows.length} row(s))
                 </div>
@@ -351,7 +350,7 @@ export default function ImportPage() {
                   <button
                     type="button"
                     onClick={() => downloadErrorReport('csv')}
-                    className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                    className="inline-flex items-center gap-1 rounded border border-rose-800 bg-rose-950/70 px-2.5 py-1 text-xs font-medium text-rose-300 hover:bg-rose-900/60"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Error Report (.csv)
@@ -359,20 +358,20 @@ export default function ImportPage() {
                   <button
                     type="button"
                     onClick={() => downloadErrorReport('json')}
-                    className="inline-flex items-center gap-1 rounded border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                    className="inline-flex items-center gap-1 rounded border border-rose-800 bg-rose-950/70 px-2.5 py-1 text-xs font-medium text-rose-300 hover:bg-rose-900/60"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Error Report (.json)
                   </button>
                 </div>
               </div>
-              <div className="max-h-60 overflow-y-auto divide-y divide-rose-100 text-xs">
+              <div className="max-h-60 divide-y divide-rose-900/60 overflow-y-auto text-xs">
                 {preview.invalidRows.map((err, idx) => (
                   <div key={idx} className="py-2">
-                    <span className="font-mono font-semibold text-rose-900">
+                    <span className="font-mono font-semibold text-rose-200">
                       {err.sheet} Row {err.rowNumber} ({err.identifier})
                     </span>
-                    <ul className="mt-0.5 list-disc pl-5 text-rose-700">
+                    <ul className="mt-0.5 list-disc pl-5 text-rose-300">
                       {err.errors.map((e, i) => (
                         <li key={i}>{e}</li>
                       ))}
@@ -385,12 +384,12 @@ export default function ImportPage() {
 
           {/* Duplicates & Field-level Comparison */}
           {preview.duplicates.length > 0 && (
-            <section className="rounded-lg border border-amber-200 bg-white p-4 space-y-3">
+            <section className="space-y-3 rounded-lg border border-amber-800/80 bg-slate-900 p-4">
               <div>
-                <h2 className="text-sm font-semibold text-slate-900">
+                <h2 className="text-sm font-semibold text-slate-100">
                   Duplicate & Probable Match Review ({preview.duplicates.length})
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-400">
                   Manually edited values and existing outreach history are protected when choosing &ldquo;Update (preserve manual edits)&rdquo;.
                 </p>
               </div>
@@ -399,18 +398,18 @@ export default function ImportPage() {
                 {preview.duplicates.map((dup) => (
                   <div
                     key={dup.rowNumber}
-                    className="rounded-md border border-slate-200 p-3 text-xs"
+                    className="rounded-md border border-slate-800 bg-slate-950/50 p-3 text-xs"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <span className="font-semibold text-slate-900">
+                        <span className="font-semibold text-slate-100">
                           Row {dup.rowNumber}: {dup.incoming.companyName}
                         </span>{' '}
-                        <span className="text-slate-500">
+                        <span className="text-slate-400">
                           → matches existing{' '}
-                          <strong>{dup.existingCompanyName}</strong> ({dup.existingRecordId})
+                          <strong className="text-slate-200">{dup.existingCompanyName}</strong> ({dup.existingRecordId})
                         </span>
-                        <div className="mt-0.5 text-[11px] text-amber-800">
+                        <div className="mt-0.5 text-[11px] text-amber-300">
                           {dup.matchReason}
                         </div>
                       </div>
@@ -424,7 +423,7 @@ export default function ImportPage() {
                               .value as DuplicateResolutionAction,
                           }))
                         }
-                        className="rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium"
+                        className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-100"
                       >
                         <option value="skip">Skip duplicate (keep existing)</option>
                         <option value="update_preserve_manual">
@@ -447,36 +446,36 @@ export default function ImportPage() {
                       <div className="mt-2 overflow-x-auto">
                         <table className="w-full text-left text-[11px]">
                           <thead>
-                            <tr className="border-b border-slate-200 text-slate-500">
+                            <tr className="border-b border-slate-800 text-slate-400">
                               <th className="py-1 pr-3">Field</th>
                               <th className="py-1 pr-3">Existing Value</th>
                               <th className="py-1 pr-3">Incoming Value</th>
                               <th className="py-1">Protection</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-100">
+                          <tbody className="divide-y divide-slate-800/80">
                             {dup.diffs.map((d) => (
                               <tr key={d.field}>
-                                <td className="py-1 pr-3 font-mono text-slate-800">
+                                <td className="py-1 pr-3 font-mono text-slate-200">
                                   {d.header}
                                 </td>
-                                <td className="py-1 pr-3 text-slate-600">
+                                <td className="py-1 pr-3 text-slate-400">
                                   {d.existingValue || '—'}
                                 </td>
-                                <td className="py-1 pr-3 text-indigo-700">
+                                <td className="py-1 pr-3 text-indigo-400">
                                   {d.incomingValue || '—'}
                                 </td>
                                 <td className="py-1">
                                   {d.isManuallyEdited ? (
-                                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
+                                    <span className="rounded border border-amber-800 bg-amber-950/70 px-1.5 py-0.5 text-[10px] font-medium text-amber-300">
                                       Manually edited
                                     </span>
                                   ) : d.isOutreachProtected ? (
-                                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-700">
+                                    <span className="rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">
                                       Outreach history
                                     </span>
                                   ) : (
-                                    <span className="text-slate-400">Updatable</span>
+                                    <span className="text-slate-500">Updatable</span>
                                   )}
                                 </td>
                               </tr>
@@ -493,13 +492,13 @@ export default function ImportPage() {
 
           {/* New Valid Companies Preview Table */}
           {preview.validNewCompanies.length > 0 && (
-            <section className="rounded-lg border border-slate-200 bg-white p-4">
-              <h2 className="mb-2 text-sm font-semibold text-slate-900">
+            <section className="rounded-lg border border-slate-800 bg-slate-900 p-4">
+              <h2 className="mb-2 text-sm font-semibold text-slate-100">
                 Valid New Companies Ready to Import ({preview.validNewCompanies.length})
               </h2>
               <div className="max-h-72 overflow-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-[11px] text-slate-500">
+                  <thead className="border-b border-slate-800 bg-slate-950/70 text-[11px] text-slate-400">
                     <tr>
                       <th className="px-2.5 py-2">Row</th>
                       <th className="px-2.5 py-2">Company</th>
@@ -509,25 +508,25 @@ export default function ImportPage() {
                       <th className="px-2.5 py-2">Classification Note</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-slate-800">
                     {preview.validNewCompanies.map((row) => (
                       <tr key={row.rowNumber}>
-                        <td className="px-2.5 py-2 font-mono text-slate-500">
+                        <td className="px-2.5 py-2 font-mono text-slate-400">
                           {row.rowNumber}
                         </td>
-                        <td className="px-2.5 py-2 font-medium text-slate-900">
+                        <td className="px-2.5 py-2 font-medium text-slate-100">
                           {row.data.companyName}
                         </td>
                         <td className="px-2.5 py-2">
                           <CategoryBadge code={row.data.categoryCode || 'REVIEW_REQUIRED'} />
                         </td>
-                        <td className="px-2.5 py-2 text-slate-600">
+                        <td className="px-2.5 py-2 text-slate-300">
                           {row.data.country || '—'} · {row.data.employeeBand || '—'}
                         </td>
-                        <td className="px-2.5 py-2 text-slate-600">
+                        <td className="px-2.5 py-2 text-slate-300">
                           {row.data.websiteUrl || '—'}
                         </td>
-                        <td className="px-2.5 py-2 text-[11px] text-slate-500">
+                        <td className="px-2.5 py-2 text-[11px] text-slate-400">
                           {row.data.classificationReason}
                         </td>
                       </tr>
@@ -539,16 +538,16 @@ export default function ImportPage() {
           )}
 
           {/* Explicit Confirm Button */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-4">
-            <div className="flex items-center gap-2 text-xs text-slate-600">
-              <ShieldCheck className="h-4 w-4 text-emerald-600" />
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-900 p-4">
+            <div className="flex items-center gap-2 text-xs text-slate-300">
+              <ShieldCheck className="h-4 w-4 text-emerald-400" />
               Nothing has been written to the database yet. Confirm below to commit this batch.
             </div>
             <button
               type="button"
               disabled={committing || (preview.totalCompanyRows === 0 && preview.validActivities.length === 0)}
               onClick={handleConfirmImport}
-              className="inline-flex items-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
             >
               <FileSpreadsheet className="h-4 w-4" />
               {committing ? 'Importing...' : 'Confirm & Import to Database'}
@@ -558,15 +557,15 @@ export default function ImportPage() {
       )}
 
       {/* Import Batch History */}
-      <section className="rounded-lg border border-slate-200 bg-white p-4">
-        <h2 className="mb-3 text-sm font-semibold text-slate-900">Import Batch History</h2>
+      <section className="rounded-lg border border-slate-800 bg-slate-900 p-4">
+        <h2 className="mb-3 text-sm font-semibold text-slate-100">Import Batch History</h2>
         {batches.length === 0 ? (
           <p className="text-xs text-slate-500">No import batches recorded yet.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500">
+                <tr className="border-b border-slate-800 text-slate-400">
                   <th className="py-2 pr-4">Filename</th>
                   <th className="py-2 pr-4">Sheets</th>
                   <th className="py-2 pr-4">Rows</th>
@@ -578,19 +577,19 @@ export default function ImportPage() {
                   <th className="py-2">Timestamp</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-800">
                 {batches.map((b) => (
                   <tr key={b.id}>
-                    <td className="py-2 pr-4 font-medium text-slate-900">{b.filename}</td>
-                    <td className="py-2 pr-4 font-mono text-[11px] text-slate-600">
+                    <td className="py-2 pr-4 font-medium text-slate-100">{b.filename}</td>
+                    <td className="py-2 pr-4 font-mono text-[11px] text-slate-400">
                       {[b.companiesSheet, b.activitiesSheet].filter(Boolean).join(', ') || '—'}
                     </td>
-                    <td className="py-2 pr-4">{b.totalRows}</td>
-                    <td className="py-2 pr-4 text-emerald-700 font-medium">{b.importedCount}</td>
-                    <td className="py-2 pr-4 text-indigo-700 font-medium">{b.updatedCount}</td>
-                    <td className="py-2 pr-4 text-slate-600">{b.skippedCount}</td>
-                    <td className="py-2 pr-4 text-rose-700">{b.invalidCount}</td>
-                    <td className="py-2 pr-4 text-slate-700">{b.activitiesImportedCount}</td>
+                    <td className="py-2 pr-4 text-slate-300">{b.totalRows}</td>
+                    <td className="py-2 pr-4 font-medium text-emerald-400">{b.importedCount}</td>
+                    <td className="py-2 pr-4 font-medium text-indigo-400">{b.updatedCount}</td>
+                    <td className="py-2 pr-4 text-slate-400">{b.skippedCount}</td>
+                    <td className="py-2 pr-4 text-rose-400">{b.invalidCount}</td>
+                    <td className="py-2 pr-4 text-slate-300">{b.activitiesImportedCount}</td>
                     <td className="py-2 text-slate-500">
                       {new Date(b.createdAt).toLocaleString()}
                     </td>
@@ -604,4 +603,3 @@ export default function ImportPage() {
     </div>
   );
 }
-

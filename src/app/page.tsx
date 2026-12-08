@@ -89,63 +89,63 @@ export default function DashboardPage() {
       value: kpis?.totalCompanies ?? 0,
       href: '/companies',
       icon: Building2,
-      tone: 'text-slate-900',
+      tone: 'text-slate-100',
     },
     {
       label: 'Active internship openings',
       value: kpis?.activeOpenings ?? 0,
       href: '/companies?internshipStatus=Open',
       icon: CheckCircle2,
-      tone: 'text-emerald-700',
+      tone: 'text-emerald-400',
     },
     {
       label: 'Cold outreach prospects',
       value: kpis?.coldOutreachProspects ?? 0,
       href: '/companies?internshipStatus=No+internship+opening+found',
       icon: Send,
-      tone: 'text-sky-700',
+      tone: 'text-sky-400',
     },
     {
       label: 'Not contacted / ready',
       value: kpis?.notContactedOrReady ?? 0,
       href: '/companies?outreachStatus=Ready+to+contact',
       icon: Clock,
-      tone: 'text-slate-700',
+      tone: 'text-slate-200',
     },
     {
       label: 'Contacted',
       value: kpis?.contacted ?? 0,
       href: '/companies?outreachStatus=Email+sent',
       icon: Send,
-      tone: 'text-indigo-700',
+      tone: 'text-indigo-400',
     },
     {
       label: 'Replies received',
       value: kpis?.repliesReceived ?? 0,
       href: '/companies?outreachStatus=Replied',
       icon: MessageSquareReply,
-      tone: 'text-emerald-700',
+      tone: 'text-emerald-400',
     },
     {
       label: 'Follow-ups due today',
       value: kpis?.followUpsDueToday ?? 0,
       href: '/follow-ups?tab=due_today',
       icon: CalendarClock,
-      tone: 'text-amber-700',
+      tone: 'text-amber-400',
     },
     {
       label: 'Overdue follow-ups',
       value: kpis?.overdueFollowUps ?? 0,
       href: '/follow-ups?tab=overdue',
       icon: AlertTriangle,
-      tone: (kpis?.overdueFollowUps ?? 0) > 0 ? 'text-rose-700' : 'text-slate-700',
+      tone: (kpis?.overdueFollowUps ?? 0) > 0 ? 'text-rose-400' : 'text-slate-200',
     },
     {
       label: 'No response — move on',
       value: kpis?.noResponseMoveOn ?? 0,
       href: '/companies?outreachStatus=Move+on',
       icon: ArrowRight,
-      tone: 'text-slate-600',
+      tone: 'text-slate-400',
     },
   ];
 
@@ -159,10 +159,10 @@ export default function DashboardPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">
+          <h1 className="text-xl font-semibold text-slate-100">
             Internship Search Control Panel
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-400">
             Track researched companies, categorisation, and manual follow-ups ({data?.today || getLocalDateString()}).
           </p>
         </div>
@@ -170,14 +170,14 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={() => setAddOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800"
           >
             <Plus className="h-4 w-4" />
             Add company
           </button>
           <Link
             href="/import"
-            className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-500"
           >
             <Upload className="h-4 w-4" />
             Import companies (.xlsx)
@@ -191,13 +191,13 @@ export default function DashboardPage() {
           {(kpis?.reviewRequiredCount ?? 0) > 0 && (
             <Link
               href="/companies?category=REVIEW_REQUIRED"
-              className="flex items-center justify-between rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 hover:bg-amber-100/70"
+              className="flex items-center justify-between rounded-lg border border-amber-800/80 bg-amber-950/50 px-4 py-3 text-sm text-amber-200 hover:bg-amber-950/80"
             >
               <div className="flex items-center gap-2.5">
-                <AlertTriangle className="h-4 w-4 text-amber-600" />
+                <AlertTriangle className="h-4 w-4 text-amber-400" />
                 <span>
                   <strong>{kpis?.reviewRequiredCount}</strong> company record(s) in{' '}
-                  <code className="font-mono text-xs">REVIEW_REQUIRED</code> need classification review.
+                  <code className="font-mono text-xs text-amber-300">REVIEW_REQUIRED</code> need classification review.
                 </span>
               </div>
               <ArrowRight className="h-4 w-4 shrink-0" />
@@ -206,10 +206,10 @@ export default function DashboardPage() {
           {(kpis?.moveOnSuggestedCount ?? 0) > 0 && (
             <Link
               href="/follow-ups?tab=move_on_suggested"
-              className="flex items-center justify-between rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 hover:bg-slate-50"
+              className="flex items-center justify-between rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-sm text-slate-200 hover:bg-slate-800"
             >
               <div className="flex items-center gap-2.5">
-                <CalendarClock className="h-4 w-4 text-amber-600" />
+                <CalendarClock className="h-4 w-4 text-amber-400" />
                 <span>
                   <strong>{kpis?.moveOnSuggestedCount}</strong> company record(s) hit FU2 + 7 days with no reply — ready for move-on confirmation.
                 </span>
@@ -228,11 +228,11 @@ export default function DashboardPage() {
             <Link
               key={card.label}
               href={card.href}
-              className="rounded-lg border border-slate-200 bg-white p-4 transition-colors hover:border-slate-300"
+              className="rounded-lg border border-slate-800 bg-slate-900 p-4 transition-colors hover:border-slate-700 hover:bg-slate-900/80"
             >
-              <div className="flex items-center justify-between text-xs text-slate-500">
+              <div className="flex items-center justify-between text-xs text-slate-400">
                 <span>{card.label}</span>
-                <Icon className="h-3.5 w-3.5 text-slate-400" />
+                <Icon className="h-3.5 w-3.5 text-slate-500" />
               </div>
               <div className={`mt-2 text-2xl font-semibold ${card.tone}`}>
                 {loading && !data ? '—' : card.value}
@@ -244,44 +244,44 @@ export default function DashboardPage() {
 
       {/* Due Today & Overdue Queues */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <section className="rounded-lg border border-slate-200 bg-white p-4">
+        <section className="rounded-lg border border-slate-800 bg-slate-900 p-4">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900">
+            <h2 className="text-sm font-semibold text-slate-100">
               Due Today ({data?.dueTodayList.length ?? 0})
             </h2>
             <Link
               href="/follow-ups?tab=due_today"
-              className="text-xs font-medium text-indigo-600 hover:underline"
+              className="text-xs font-medium text-indigo-400 hover:text-indigo-300 hover:underline"
             >
               Open Follow-Up Manager →
             </Link>
           </div>
           {!data || data.dueTodayList.length === 0 ? (
-            <div className="rounded-md bg-slate-50 p-6 text-center text-xs text-slate-500">
+            <div className="rounded-md border border-slate-800 bg-slate-950/60 p-6 text-center text-xs text-slate-500">
               No follow-ups due today.
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-slate-800">
               {data.dueTodayList.slice(0, 8).map((c) => (
                 <div
                   key={c.id}
                   onClick={() => setSelectedId(c.id)}
-                  className="flex cursor-pointer items-center justify-between gap-3 py-2.5 hover:bg-slate-50 px-2 rounded"
+                  className="flex cursor-pointer items-center justify-between gap-3 rounded px-2 py-2.5 hover:bg-slate-800/70"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="truncate text-sm font-medium text-slate-900">
+                      <span className="truncate text-sm font-medium text-slate-100">
                         {c.companyName}
                       </span>
                       <PriorityBadge priority={c.priority} />
                     </div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-slate-400">
                       {c.contactName || c.recommendedContactRole || 'Contact not set'} ·{' '}
                       {c.followUpStatus}
                     </div>
                   </div>
                   <div className="shrink-0 text-right">
-                    <div className="text-xs font-medium text-amber-700">
+                    <div className="text-xs font-medium text-amber-400">
                       Due {c.nextFollowUpDate}
                     </div>
                     <OutreachStatusBadge status={c.outreachStatus} />
@@ -292,43 +292,43 @@ export default function DashboardPage() {
           )}
         </section>
 
-        <section className="rounded-lg border border-slate-200 bg-white p-4">
+        <section className="rounded-lg border border-slate-800 bg-slate-900 p-4">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900">
+            <h2 className="text-sm font-semibold text-slate-100">
               Overdue Follow-ups ({data?.overdueList.length ?? 0})
             </h2>
             <Link
               href="/follow-ups?tab=overdue"
-              className="text-xs font-medium text-indigo-600 hover:underline"
+              className="text-xs font-medium text-indigo-400 hover:text-indigo-300 hover:underline"
             >
               View all overdue →
             </Link>
           </div>
           {!data || data.overdueList.length === 0 ? (
-            <div className="rounded-md bg-slate-50 p-6 text-center text-xs text-slate-500">
+            <div className="rounded-md border border-slate-800 bg-slate-950/60 p-6 text-center text-xs text-slate-500">
               No overdue follow-ups.
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-slate-800">
               {data.overdueList.slice(0, 8).map((c) => (
                 <div
                   key={c.id}
                   onClick={() => setSelectedId(c.id)}
-                  className="flex cursor-pointer items-center justify-between gap-3 py-2.5 hover:bg-slate-50 px-2 rounded"
+                  className="flex cursor-pointer items-center justify-between gap-3 rounded px-2 py-2.5 hover:bg-slate-800/70"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="truncate text-sm font-medium text-slate-900">
+                      <span className="truncate text-sm font-medium text-slate-100">
                         {c.companyName}
                       </span>
                       <CategoryBadge code={c.categoryCode} />
                     </div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-slate-400">
                       Due {c.nextFollowUpDate} ·{' '}
                       <SafeExternalLink url={c.websiteUrl} />
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 border border-rose-200">
+                  <span className="shrink-0 rounded-full border border-rose-800/80 bg-rose-950/70 px-2.5 py-0.5 text-xs font-semibold text-rose-300">
                     {c.daysOverdue}d overdue
                   </span>
                 </div>
@@ -341,8 +341,8 @@ export default function DashboardPage() {
       {/* Category & Status Breakdowns */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Seven Categories */}
-        <section className="rounded-lg border border-slate-200 bg-white p-4 lg:col-span-2">
-          <h2 className="mb-3 text-sm font-semibold text-slate-900">
+        <section className="rounded-lg border border-slate-800 bg-slate-900 p-4 lg:col-span-2">
+          <h2 className="mb-3 text-sm font-semibold text-slate-100">
             Companies by Category
           </h2>
           <div className="space-y-2.5">
@@ -352,23 +352,23 @@ export default function DashboardPage() {
                 <Link
                   key={cat.code}
                   href={`/companies?category=${cat.code}`}
-                  className="block rounded p-1.5 hover:bg-slate-50"
+                  className="block rounded p-1.5 hover:bg-slate-800/60"
                 >
                   <div className="mb-1 flex items-center justify-between text-xs">
-                    <span className="font-medium text-slate-800">
-                      <span className="mr-2 font-mono text-[11px] text-slate-500">
+                    <span className="font-medium text-slate-200">
+                      <span className="mr-2 font-mono text-[11px] text-slate-400">
                         {cat.code}
                       </span>
                       {cat.name}
                     </span>
-                    <span className="font-semibold text-slate-900">{cat.count}</span>
+                    <span className="font-semibold text-slate-100">{cat.count}</span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
                     <div
                       className={`h-full rounded-full ${
                         cat.code === 'REVIEW_REQUIRED'
                           ? 'bg-amber-500'
-                          : 'bg-slate-800'
+                          : 'bg-indigo-500'
                       }`}
                       style={{ width: `${cat.count > 0 ? Math.max(4, pct) : 0}%` }}
                     />
@@ -381,24 +381,24 @@ export default function DashboardPage() {
 
         {/* Country, Internship, Outreach compact summaries */}
         <section className="space-y-4">
-          <div className="rounded-lg border border-slate-200 bg-white p-4">
-            <h2 className="mb-2.5 text-sm font-semibold text-slate-900">By Country</h2>
+          <div className="rounded-lg border border-slate-800 bg-slate-900 p-4">
+            <h2 className="mb-2.5 text-sm font-semibold text-slate-100">By Country</h2>
             {!data || data.breakdowns.byCountry.length === 0 ? (
               <p className="text-xs text-slate-500">No companies imported yet.</p>
             ) : (
               <div className="space-y-1.5 text-xs">
                 {data.breakdowns.byCountry.slice(0, 7).map((item) => (
                   <div key={item.label} className="flex justify-between">
-                    <span className="text-slate-600">{item.label}</span>
-                    <span className="font-semibold text-slate-900">{item.count}</span>
+                    <span className="text-slate-400">{item.label}</span>
+                    <span className="font-semibold text-slate-100">{item.count}</span>
                   </div>
                 ))}
               </div>
             )}
           </div>
 
-          <div className="rounded-lg border border-slate-200 bg-white p-4">
-            <h2 className="mb-2.5 text-sm font-semibold text-slate-900">
+          <div className="rounded-lg border border-slate-800 bg-slate-900 p-4">
+            <h2 className="mb-2.5 text-sm font-semibold text-slate-100">
               Internship Status
             </h2>
             {!data || data.breakdowns.byInternshipStatus.length === 0 ? (
@@ -407,16 +407,16 @@ export default function DashboardPage() {
               <div className="space-y-1.5 text-xs">
                 {data.breakdowns.byInternshipStatus.map((item) => (
                   <div key={item.label} className="flex justify-between">
-                    <span className="text-slate-600">{item.label}</span>
-                    <span className="font-semibold text-slate-900">{item.count}</span>
+                    <span className="text-slate-400">{item.label}</span>
+                    <span className="font-semibold text-slate-100">{item.count}</span>
                   </div>
                 ))}
               </div>
             )}
           </div>
 
-          <div className="rounded-lg border border-slate-200 bg-white p-4">
-            <h2 className="mb-2.5 text-sm font-semibold text-slate-900">
+          <div className="rounded-lg border border-slate-800 bg-slate-900 p-4">
+            <h2 className="mb-2.5 text-sm font-semibold text-slate-100">
               Outreach Status
             </h2>
             {!data || data.breakdowns.byOutreachStatus.length === 0 ? (
@@ -425,8 +425,8 @@ export default function DashboardPage() {
               <div className="space-y-1.5 text-xs">
                 {data.breakdowns.byOutreachStatus.map((item) => (
                   <div key={item.label} className="flex justify-between">
-                    <span className="text-slate-600">{item.label}</span>
-                    <span className="font-semibold text-slate-900">{item.count}</span>
+                    <span className="text-slate-400">{item.label}</span>
+                    <span className="font-semibold text-slate-100">{item.count}</span>
                   </div>
                 ))}
               </div>
@@ -437,19 +437,19 @@ export default function DashboardPage() {
 
       {/* Recent Import Batches */}
       {data && data.recentBatches.length > 0 && (
-        <section className="rounded-lg border border-slate-200 bg-white p-4">
+        <section className="rounded-lg border border-slate-800 bg-slate-900 p-4">
           <div className="mb-2 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900">
+            <h2 className="text-sm font-semibold text-slate-100">
               Recent Import Batches
             </h2>
-            <Link href="/import" className="text-xs font-medium text-indigo-600 hover:underline">
+            <Link href="/import" className="text-xs font-medium text-indigo-400 hover:underline">
               Open Importer →
             </Link>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500">
+                <tr className="border-b border-slate-800 text-slate-400">
                   <th className="py-2 pr-4 font-medium">File</th>
                   <th className="py-2 pr-4 font-medium">Imported</th>
                   <th className="py-2 pr-4 font-medium">Updated</th>
@@ -458,14 +458,14 @@ export default function DashboardPage() {
                   <th className="py-2 font-medium">Timestamp</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-800">
                 {data.recentBatches.map((b) => (
                   <tr key={b.id}>
-                    <td className="py-2 pr-4 font-medium text-slate-800">{b.filename}</td>
-                    <td className="py-2 pr-4 text-emerald-700">{b.importedCount}</td>
-                    <td className="py-2 pr-4 text-indigo-700">{b.updatedCount}</td>
-                    <td className="py-2 pr-4 text-slate-600">{b.skippedCount}</td>
-                    <td className="py-2 pr-4 text-rose-700">{b.invalidCount}</td>
+                    <td className="py-2 pr-4 font-medium text-slate-200">{b.filename}</td>
+                    <td className="py-2 pr-4 text-emerald-400">{b.importedCount}</td>
+                    <td className="py-2 pr-4 text-indigo-400">{b.updatedCount}</td>
+                    <td className="py-2 pr-4 text-slate-400">{b.skippedCount}</td>
+                    <td className="py-2 pr-4 text-rose-400">{b.invalidCount}</td>
                     <td className="py-2 text-slate-500">
                       {new Date(b.createdAt).toLocaleString()}
                     </td>
@@ -490,4 +490,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-

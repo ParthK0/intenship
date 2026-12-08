@@ -79,15 +79,18 @@ export function AddCompanyModal({
     }
   }
 
+  const inputClass =
+    'mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none';
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4">
-      <div className="w-full max-w-xl rounded-lg border border-slate-200 bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
-          <h2 className="text-base font-semibold text-slate-900">Add Company</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+      <div className="w-full max-w-xl rounded-lg border border-slate-800 bg-slate-900 shadow-2xl">
+        <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
+          <h2 className="text-base font-semibold text-slate-100">Add Company</h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
           >
             <X className="h-4 w-4" />
           </button>
@@ -95,14 +98,14 @@ export function AddCompanyModal({
 
         <form onSubmit={handleSubmit} className="space-y-4 p-5">
           {error && (
-            <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+            <div className="rounded-md border border-rose-800 bg-rose-950/70 px-3 py-2 text-xs text-rose-300">
               {error}
             </div>
           )}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-slate-700">
+              <label className="block text-xs font-medium text-slate-300">
                 Company Name *
               </label>
               <input
@@ -110,62 +113,62 @@ export function AddCompanyModal({
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
                 placeholder="e.g. Hasura"
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-slate-900 focus:outline-none"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700">
+              <label className="block text-xs font-medium text-slate-300">
                 Official Website URL
               </label>
               <input
                 value={websiteUrl}
                 onChange={(e) => setWebsiteUrl(e.target.value)}
                 placeholder="https://example.com"
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-slate-900 focus:outline-none"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700">
+              <label className="block text-xs font-medium text-slate-300">
                 Careers URL
               </label>
               <input
                 value={careersUrl}
                 onChange={(e) => setCareersUrl(e.target.value)}
                 placeholder="https://example.com/careers"
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-slate-900 focus:outline-none"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700">Country</label>
+              <label className="block text-xs font-medium text-slate-300">Country</label>
               <input
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
                 placeholder="India / United States / Germany"
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-slate-900 focus:outline-none"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700">City / Region</label>
+              <label className="block text-xs font-medium text-slate-300">City / Region</label>
               <input
                 value={cityOrRegion}
                 onChange={(e) => setCityOrRegion(e.target.value)}
                 placeholder="Bengaluru / San Francisco"
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-slate-900 focus:outline-none"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700">
+              <label className="block text-xs font-medium text-slate-300">
                 Employee Band
               </label>
               <select
                 value={employeeBand}
                 onChange={(e) => setEmployeeBand(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-slate-900 focus:outline-none"
+                className={inputClass}
               >
                 <option value="">Unknown / Auto-review</option>
                 {EMPLOYEE_BAND_OPTIONS.map((b) => (
@@ -177,13 +180,13 @@ export function AddCompanyModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700">
+              <label className="block text-xs font-medium text-slate-300">
                 Category Code (blank = auto-infer)
               </label>
               <select
                 value={categoryCode}
                 onChange={(e) => setCategoryCode(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-slate-900 focus:outline-none"
+                className={inputClass}
               >
                 <option value="">Auto-categorize from Country + Band</option>
                 {DROPDOWNS.Category_Code.map((c) => (
@@ -195,21 +198,21 @@ export function AddCompanyModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700">Industry</label>
+              <label className="block text-xs font-medium text-slate-300">Industry</label>
               <input
                 value={industry}
                 onChange={(e) => setIndustry(e.target.value)}
                 placeholder="Developer Tools / Fintech / AI"
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-slate-900 focus:outline-none"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700">Priority</label>
+              <label className="block text-xs font-medium text-slate-300">Priority</label>
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-slate-900 focus:outline-none"
+                className={inputClass}
               >
                 {DROPDOWNS.Priority.map((p) => (
                   <option key={p} value={p}>
@@ -220,13 +223,13 @@ export function AddCompanyModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700">
+              <label className="block text-xs font-medium text-slate-300">
                 Internship Status
               </label>
               <select
                 value={internshipStatus}
                 onChange={(e) => setInternshipStatus(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-slate-900 focus:outline-none"
+                className={inputClass}
               >
                 {DROPDOWNS.Internship_Status.map((s) => (
                   <option key={s} value={s}>
@@ -237,13 +240,13 @@ export function AddCompanyModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700">
+              <label className="block text-xs font-medium text-slate-300">
                 India Applicant Eligibility
               </label>
               <select
                 value={indiaApplicantEligibility}
                 onChange={(e) => setIndiaApplicantEligibility(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-slate-900 focus:outline-none"
+                className={inputClass}
               >
                 {DROPDOWNS.India_Applicant_Eligibility.map((e) => (
                   <option key={e} value={e}>
@@ -254,52 +257,52 @@ export function AddCompanyModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700">
+              <label className="block text-xs font-medium text-slate-300">
                 Internship Role Title
               </label>
               <input
                 value={internshipRoleTitle}
                 onChange={(e) => setInternshipRoleTitle(e.target.value)}
                 placeholder="Software Engineering Intern"
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-slate-900 focus:outline-none"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700">Job URL</label>
+              <label className="block text-xs font-medium text-slate-300">Job URL</label>
               <input
                 value={jobUrl}
                 onChange={(e) => setJobUrl(e.target.value)}
                 placeholder="https://example.com/jobs/intern"
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-slate-900 focus:outline-none"
+                className={inputClass}
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-slate-700">
+              <label className="block text-xs font-medium text-slate-300">
                 Research Notes
               </label>
               <textarea
                 rows={2}
                 value={researchNotes}
                 onChange={(e) => setResearchNotes(e.target.value)}
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-slate-900 focus:outline-none"
+                className={inputClass}
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 border-t border-slate-200 pt-3">
+          <div className="flex items-center justify-end gap-2 border-t border-slate-800 pt-3">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md border border-slate-200 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm font-medium text-slate-200 hover:bg-slate-700"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-md bg-slate-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+              className="rounded-md bg-indigo-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
             >
               {saving ? 'Saving...' : 'Create Company'}
             </button>
@@ -309,4 +312,3 @@ export function AddCompanyModal({
     </div>
   );
 }
-

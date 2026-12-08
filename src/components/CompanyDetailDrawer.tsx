@@ -217,21 +217,24 @@ export function CompanyDetailDrawer({
   const isInternational =
     company?.country && company.country.trim().toLowerCase() !== 'india';
 
+  const inputClass =
+    'mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-slate-100 placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none';
+
   const content = (
-    <div className="flex h-full flex-col bg-white">
+    <div className="flex h-full flex-col bg-slate-900 text-slate-100">
       {/* Top Bar */}
-      <div className="flex items-start justify-between border-b border-slate-200 px-5 py-4">
+      <div className="flex items-start justify-between border-b border-slate-800 px-5 py-4">
         <div className="min-w-0 pr-3">
           {company ? (
             <>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg font-semibold text-slate-900">
+                <h2 className="text-lg font-semibold text-slate-100">
                   {company.companyName}
                 </h2>
                 <CategoryBadge code={company.categoryCode} />
                 <PriorityBadge priority={company.priority} />
               </div>
-              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
                 <span className="font-mono">{company.recordId}</span>
                 <span>{company.country || 'Country unknown'}{company.cityOrRegion ? ` · ${company.cityOrRegion}` : ''}</span>
                 <span>{company.industry || 'Industry unknown'}</span>
@@ -242,14 +245,14 @@ export function CompanyDetailDrawer({
               </div>
             </>
           ) : (
-            <div className="text-sm text-slate-500">Loading company...</div>
+            <div className="text-sm text-slate-400">Loading company...</div>
           )}
         </div>
         <div className="flex items-center gap-1.5">
           {!embedded && company && (
             <Link
               href={`/companies/${company.id}`}
-              className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              className="rounded p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
               title="Open full page view"
             >
               <Maximize2 className="h-4 w-4" />
@@ -259,7 +262,7 @@ export function CompanyDetailDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="rounded p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              className="rounded p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
               aria-label="Close detail"
             >
               <X className="h-4 w-4" />
@@ -271,17 +274,17 @@ export function CompanyDetailDrawer({
       {/* Body */}
       <div className="flex-1 space-y-5 overflow-y-auto p-5">
         {loading && !company && (
-          <div className="py-12 text-center text-sm text-slate-500">
+          <div className="py-12 text-center text-sm text-slate-400">
             Loading company details...
           </div>
         )}
         {error && (
-          <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+          <div className="rounded-md border border-rose-800 bg-rose-950/70 px-3 py-2 text-xs text-rose-300">
             {error}
           </div>
         )}
         {feedback && (
-          <div className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+          <div className="rounded-md border border-emerald-800 bg-emerald-950/70 px-3 py-2 text-xs text-emerald-300">
             {feedback}
           </div>
         )}
@@ -290,12 +293,12 @@ export function CompanyDetailDrawer({
           <>
             {/* Classification warning if REVIEW_REQUIRED */}
             {company.categoryCode === 'REVIEW_REQUIRED' && (
-              <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-                <div className="flex items-center gap-1.5 font-semibold">
-                  <AlertTriangle className="h-4 w-4 text-amber-600" />
+              <div className="rounded-md border border-amber-800/80 bg-amber-950/50 p-3 text-xs text-amber-200">
+                <div className="flex items-center gap-1.5 font-semibold text-amber-300">
+                  <AlertTriangle className="h-4 w-4 text-amber-400" />
                   Categorisation Review Required
                 </div>
-                <p className="mt-1 text-amber-800">
+                <p className="mt-1 text-amber-200/90">
                   {company.classificationReason ||
                     'Incomplete or conflicting country / employee band data. Select a Category Code below once verified.'}
                 </p>
@@ -304,13 +307,13 @@ export function CompanyDetailDrawer({
 
             {/* Move On Confirmation Suggestion */}
             {company.computedFollowUp?.moveOnSuggested && (
-              <div className="rounded-md border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
+              <div className="rounded-md border border-amber-700 bg-amber-950/60 p-3.5 text-xs text-amber-100">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <div className="font-semibold">
+                    <div className="font-semibold text-amber-300">
                       Suggested: No response — move on
                     </div>
-                    <p className="mt-0.5 text-amber-800">
+                    <p className="mt-0.5 text-amber-200/90">
                       Follow-up 2 was sent and 7+ calendar days have passed without a reply
                       (eligible since {company.computedFollowUp.moveOnEligibleDate}). Confirm before archiving from active follow-ups.
                     </p>
@@ -328,7 +331,7 @@ export function CompanyDetailDrawer({
                         'Confirmed: Marked as No response - move on.'
                       )
                     }
-                    className="rounded-md bg-amber-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-800"
+                    className="rounded-md bg-amber-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-500"
                   >
                     Confirm Move On
                   </button>
@@ -338,17 +341,17 @@ export function CompanyDetailDrawer({
 
             {/* International eligibility alert */}
             {isInternational && (
-              <div className="flex items-center justify-between rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
-                <span className="font-medium text-slate-700">
+              <div className="flex items-center justify-between rounded-md border border-slate-800 bg-slate-950/60 px-3 py-2 text-xs">
+                <span className="font-medium text-slate-300">
                   India Applicant Eligibility (International company):
                 </span>
                 <span
-                  className={`rounded px-2 py-0.5 font-medium ${
+                  className={`rounded border px-2 py-0.5 font-medium ${
                     company.indiaApplicantEligibility === 'Eligible'
-                      ? 'bg-emerald-100 text-emerald-800'
+                      ? 'border-emerald-800 bg-emerald-950/70 text-emerald-300'
                       : company.indiaApplicantEligibility === 'Not eligible'
-                      ? 'bg-rose-100 text-rose-800'
-                      : 'bg-amber-100 text-amber-800'
+                      ? 'border-rose-800 bg-rose-950/70 text-rose-300'
+                      : 'border-amber-800 bg-amber-950/70 text-amber-300'
                   }`}
                 >
                   {company.indiaApplicantEligibility || 'Unclear'}
@@ -357,9 +360,9 @@ export function CompanyDetailDrawer({
             )}
 
             {/* Key Links & Verification Dates */}
-            <section className="rounded-lg border border-slate-200 p-4">
+            <section className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
               <div className="mb-3 flex items-center justify-between">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                   Links & Internship Opening
                 </h3>
                 <InternshipStatusBadge status={company.internshipStatus} />
@@ -367,60 +370,60 @@ export function CompanyDetailDrawer({
 
               <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
                 <div>
-                  <span className="text-slate-500">Official Website:</span>{' '}
+                  <span className="text-slate-400">Official Website:</span>{' '}
                   <SafeExternalLink url={company.websiteUrl} />
                 </div>
                 <div>
-                  <span className="text-slate-500">Careers Page:</span>{' '}
+                  <span className="text-slate-400">Careers Page:</span>{' '}
                   <SafeExternalLink url={company.careersUrl} />
                 </div>
                 <div>
-                  <span className="text-slate-500">Company LinkedIn:</span>{' '}
+                  <span className="text-slate-400">Company LinkedIn:</span>{' '}
                   <SafeExternalLink url={company.companyLinkedInUrl} />
                 </div>
                 <div>
-                  <span className="text-slate-500">Job URL:</span>{' '}
+                  <span className="text-slate-400">Job URL:</span>{' '}
                   <SafeExternalLink url={company.jobUrl} />
                 </div>
                 <div>
-                  <span className="text-slate-500">Role Title:</span>{' '}
-                  <span className="font-medium text-slate-800">
+                  <span className="text-slate-400">Role Title:</span>{' '}
+                  <span className="font-medium text-slate-100">
                     {company.internshipRoleTitle || '—'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-500">Work Mode / Location:</span>{' '}
-                  <span className="text-slate-800">
+                  <span className="text-slate-400">Work Mode / Location:</span>{' '}
+                  <span className="text-slate-200">
                     {company.workMode || 'Unknown'}
                     {company.jobLocation ? ` (${company.jobLocation})` : ''}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-500">Opening Verified Date:</span>{' '}
-                  <span className="text-slate-800">
+                  <span className="text-slate-400">Opening Verified Date:</span>{' '}
+                  <span className="text-slate-200">
                     {company.openingLastVerifiedDate || 'Not verified'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-500">Application Deadline:</span>{' '}
-                  <span className="text-slate-800">
+                  <span className="text-slate-400">Application Deadline:</span>{' '}
+                  <span className="text-slate-200">
                     {company.applicationDeadline || '—'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-500">Headcount Source:</span>{' '}
+                  <span className="text-slate-400">Headcount Source:</span>{' '}
                   <SafeExternalLink url={company.headcountSourceUrl} />
                 </div>
                 <div>
-                  <span className="text-slate-500">Opening Source:</span>{' '}
+                  <span className="text-slate-400">Opening Source:</span>{' '}
                   <SafeExternalLink url={company.openingSourceUrl} />
                 </div>
                 <div>
-                  <span className="text-slate-500">Research Source 1:</span>{' '}
+                  <span className="text-slate-400">Research Source 1:</span>{' '}
                   <SafeExternalLink url={company.researchSourceUrl1} />
                 </div>
                 <div>
-                  <span className="text-slate-500">Research Source 2:</span>{' '}
+                  <span className="text-slate-400">Research Source 2:</span>{' '}
                   <SafeExternalLink url={company.researchSourceUrl2} />
                 </div>
               </div>
@@ -429,28 +432,28 @@ export function CompanyDetailDrawer({
                 company.relevantTeamsOrRoles ||
                 company.techStackOrTools ||
                 company.whyCompanyFitsProfile) && (
-                <div className="mt-3 space-y-1.5 border-t border-slate-100 pt-3 text-xs text-slate-700">
+                <div className="mt-3 space-y-1.5 border-t border-slate-800 pt-3 text-xs text-slate-300">
                   {company.productOrServiceDesc && (
                     <p>
-                      <span className="font-medium text-slate-500">Product: </span>
+                      <span className="font-medium text-slate-400">Product: </span>
                       {company.productOrServiceDesc}
                     </p>
                   )}
                   {company.relevantTeamsOrRoles && (
                     <p>
-                      <span className="font-medium text-slate-500">Teams / Roles: </span>
+                      <span className="font-medium text-slate-400">Teams / Roles: </span>
                       {company.relevantTeamsOrRoles}
                     </p>
                   )}
                   {company.techStackOrTools && (
                     <p>
-                      <span className="font-medium text-slate-500">Tech Stack: </span>
+                      <span className="font-medium text-slate-400">Tech Stack: </span>
                       {company.techStackOrTools}
                     </p>
                   )}
                   {company.whyCompanyFitsProfile && (
                     <p>
-                      <span className="font-medium text-slate-500">Fit Rationale: </span>
+                      <span className="font-medium text-slate-400">Fit Rationale: </span>
                       {company.whyCompanyFitsProfile}
                     </p>
                   )}
@@ -459,45 +462,45 @@ export function CompanyDetailDrawer({
             </section>
 
             {/* Follow-up Workflow Controls */}
-            <section className="rounded-lg border border-slate-200 p-4">
+            <section className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <CalendarClock className="h-4 w-4 text-slate-500" />
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <CalendarClock className="h-4 w-4 text-slate-400" />
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                     Follow-Up Workflow
                   </h3>
                 </div>
                 <OutreachStatusBadge status={company.outreachStatus} />
               </div>
 
-              <div className="mb-3 grid grid-cols-2 gap-2 rounded-md bg-slate-50 p-3 text-xs sm:grid-cols-4">
+              <div className="mb-3 grid grid-cols-2 gap-2 rounded-md border border-slate-800 bg-slate-900 p-3 text-xs sm:grid-cols-4">
                 <div>
-                  <div className="text-slate-500">First Contact</div>
-                  <div className="font-medium text-slate-900">
+                  <div className="text-slate-400">First Contact</div>
+                  <div className="font-medium text-slate-100">
                     {company.firstContactDate || '—'}
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500">Follow-up 1 (+7d)</div>
-                  <div className="font-medium text-slate-900">
+                  <div className="text-slate-400">Follow-up 1 (+7d)</div>
+                  <div className="font-medium text-slate-100">
                     {company.followUp1Due || '—'}{' '}
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-[11px] text-slate-400">
                       ({company.followUp1Status})
                     </span>
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500">Follow-up 2 (+14d)</div>
-                  <div className="font-medium text-slate-900">
+                  <div className="text-slate-400">Follow-up 2 (+14d)</div>
+                  <div className="font-medium text-slate-100">
                     {company.followUp2Due || '—'}{' '}
-                    <span className="text-[11px] text-slate-500">
+                    <span className="text-[11px] text-slate-400">
                       ({company.followUp2Status})
                     </span>
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-500">Follow-up State</div>
-                  <div className="font-semibold text-slate-900">
+                  <div className="text-slate-400">Follow-up State</div>
+                  <div className="font-semibold text-slate-100">
                     {company.computedFollowUp?.followUpStatus || company.followUpStatus}
                   </div>
                 </div>
@@ -520,7 +523,7 @@ export function CompanyDetailDrawer({
                       'Initial email logged; Follow-up 1 (+7d) and Follow-up 2 (+14d) scheduled.'
                     )
                   }
-                  className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   Log Email Sent
@@ -540,7 +543,7 @@ export function CompanyDetailDrawer({
                       'LinkedIn outreach logged; Follow-up 1 (+7d) and Follow-up 2 (+14d) scheduled.'
                     )
                   }
-                  className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
                 >
                   <MessageSquare className="h-3.5 w-3.5" />
                   Log LinkedIn Sent
@@ -560,7 +563,7 @@ export function CompanyDetailDrawer({
                       'Follow-up 1 marked sent. Follow-up 2 remains scheduled.'
                     )
                   }
-                  className="inline-flex items-center gap-1 rounded border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100"
+                  className="inline-flex items-center gap-1 rounded border border-indigo-800 bg-indigo-950/70 px-2.5 py-1 text-xs font-medium text-indigo-300 hover:bg-indigo-900/70"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   Log Follow-up 1 Sent
@@ -580,7 +583,7 @@ export function CompanyDetailDrawer({
                       'Follow-up 2 marked sent.'
                     )
                   }
-                  className="inline-flex items-center gap-1 rounded border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100"
+                  className="inline-flex items-center gap-1 rounded border border-indigo-800 bg-indigo-950/70 px-2.5 py-1 text-xs font-medium text-indigo-300 hover:bg-indigo-900/70"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   Log Follow-up 2 Sent
@@ -601,7 +604,7 @@ export function CompanyDetailDrawer({
                       'Reply logged. Pending follow-up reminders stopped.'
                     )
                   }
-                  className="inline-flex items-center gap-1 rounded border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
+                  className="inline-flex items-center gap-1 rounded border border-emerald-800 bg-emerald-950/70 px-2.5 py-1 text-xs font-medium text-emerald-300 hover:bg-emerald-900/70"
                 >
                   <UserCheck className="h-3.5 w-3.5" />
                   Log Reply (Stop Reminders)
@@ -609,15 +612,15 @@ export function CompanyDetailDrawer({
               </div>
 
               {/* Editable CRM & Follow-up Fields */}
-              <div className="grid grid-cols-1 gap-3 border-t border-slate-100 pt-3 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 border-t border-slate-800 pt-3 sm:grid-cols-3">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600">
+                  <label className="block text-[11px] font-medium text-slate-400">
                     Category Code
                   </label>
                   <select
                     value={categoryCode}
                     onChange={(e) => setCategoryCode(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                    className={inputClass}
                   >
                     {DROPDOWNS.Category_Code.map((c) => (
                       <option key={c} value={c}>
@@ -627,13 +630,13 @@ export function CompanyDetailDrawer({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600">
+                  <label className="block text-[11px] font-medium text-slate-400">
                     Internship Status
                   </label>
                   <select
                     value={internshipStatus}
                     onChange={(e) => setInternshipStatus(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                    className={inputClass}
                   >
                     {DROPDOWNS.Internship_Status.map((s) => (
                       <option key={s} value={s}>
@@ -643,13 +646,13 @@ export function CompanyDetailDrawer({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600">
+                  <label className="block text-[11px] font-medium text-slate-400">
                     Priority
                   </label>
                   <select
                     value={priority}
                     onChange={(e) => setPriority(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                    className={inputClass}
                   >
                     {DROPDOWNS.Priority.map((p) => (
                       <option key={p} value={p}>
@@ -659,13 +662,13 @@ export function CompanyDetailDrawer({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600">
+                  <label className="block text-[11px] font-medium text-slate-400">
                     Outreach Status
                   </label>
                   <select
                     value={outreachStatus}
                     onChange={(e) => setOutreachStatus(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                    className={inputClass}
                   >
                     {DROPDOWNS.Outreach_Status.map((s) => (
                       <option key={s} value={s}>
@@ -675,13 +678,13 @@ export function CompanyDetailDrawer({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600">
+                  <label className="block text-[11px] font-medium text-slate-400">
                     Outcome
                   </label>
                   <select
                     value={outcome}
                     onChange={(e) => setOutcome(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                    className={inputClass}
                   >
                     {DROPDOWNS.Outcome.map((o) => (
                       <option key={o} value={o}>
@@ -691,13 +694,13 @@ export function CompanyDetailDrawer({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600">
+                  <label className="block text-[11px] font-medium text-slate-400">
                     India Eligibility
                   </label>
                   <select
                     value={indiaEligibility}
                     onChange={(e) => setIndiaEligibility(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                    className={inputClass}
                   >
                     <option value="">—</option>
                     {DROPDOWNS.India_Applicant_Eligibility.map((el) => (
@@ -708,56 +711,56 @@ export function CompanyDetailDrawer({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600">
+                  <label className="block text-[11px] font-medium text-slate-400">
                     First Contact Date
                   </label>
                   <input
                     type="date"
                     value={firstContactDate}
                     onChange={(e) => setFirstContactDate(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-xs"
+                    className={inputClass}
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600">
+                  <label className="block text-[11px] font-medium text-slate-400">
                     Follow-up 1 Due
                   </label>
                   <input
                     type="date"
                     value={followUp1Due}
                     onChange={(e) => setFollowUp1Due(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-xs"
+                    className={inputClass}
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600">
+                  <label className="block text-[11px] font-medium text-slate-400">
                     Follow-up 2 Due
                   </label>
                   <input
                     type="date"
                     value={followUp2Due}
                     onChange={(e) => setFollowUp2Due(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-xs"
+                    className={inputClass}
                   />
                 </div>
               </div>
             </section>
 
             {/* Contact Strategy Helper & Verified Contact Fields */}
-            <section className="rounded-lg border border-slate-200 p-4">
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <section className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
+              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
                 Contact Strategy Helper (Guidance Only)
               </h3>
               {guidance && (
-                <div className="mb-3 rounded-md bg-slate-50 p-3 text-xs text-slate-700">
-                  <div className="font-medium text-slate-900">
+                <div className="mb-3 rounded-md border border-slate-800 bg-slate-900 p-3 text-xs text-slate-300">
+                  <div className="font-medium text-slate-100">
                     {guidance.matchedBandLabel}: {guidance.primaryRoles}
                   </div>
-                  <div className="mt-1 text-slate-600">
+                  <div className="mt-1 text-slate-400">
                     Secondary route: {guidance.secondaryRoute}
                   </div>
-                  <div className="mt-1 flex items-start gap-1.5 text-[11px] text-slate-600">
-                    <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />
+                  <div className="mt-1 flex items-start gap-1.5 text-[11px] text-slate-400">
+                    <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
                     <span>{guidance.emailSafetyNote}</span>
                   </div>
                 </div>
@@ -765,55 +768,55 @@ export function CompanyDetailDrawer({
 
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600">
+                  <label className="block text-[11px] font-medium text-slate-400">
                     Contact Name
                   </label>
                   <input
                     value={contactName}
                     onChange={(e) => setContactName(e.target.value)}
                     placeholder="Verified public contact name"
-                    className="mt-1 w-full rounded border border-slate-300 px-2.5 py-1 text-xs"
+                    className={inputClass}
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600">
+                  <label className="block text-[11px] font-medium text-slate-400">
                     Contact Title / Role
                   </label>
                   <input
                     value={contactTitle}
                     onChange={(e) => setContactTitle(e.target.value)}
                     placeholder={company.recommendedContactRole || 'e.g. Engineering Manager'}
-                    className="mt-1 w-full rounded border border-slate-300 px-2.5 py-1 text-xs"
+                    className={inputClass}
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600">
+                  <label className="block text-[11px] font-medium text-slate-400">
                     Contact LinkedIn URL
                   </label>
                   <input
                     value={contactLinkedInUrl}
                     onChange={(e) => setContactLinkedInUrl(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-300 px-2.5 py-1 text-xs"
+                    className={inputClass}
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600">
+                  <label className="block text-[11px] font-medium text-slate-400">
                     Public Professional Email
                   </label>
                   <input
                     value={publicEmail}
                     onChange={(e) => setPublicEmail(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-300 px-2.5 py-1 text-xs"
+                    className={inputClass}
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-600">
+                  <label className="block text-[11px] font-medium text-slate-400">
                     Email Verification Status
                   </label>
                   <select
                     value={emailVerif}
                     onChange={(e) => setEmailVerif(e.target.value)}
-                    className="mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+                    className={inputClass}
                   >
                     <option value="">—</option>
                     {DROPDOWNS.Email_Verification_Status.map((v) => (
@@ -835,20 +838,20 @@ export function CompanyDetailDrawer({
               </div>
 
               <div className="mt-3">
-                <label className="block text-[11px] font-medium text-slate-600">
+                <label className="block text-[11px] font-medium text-slate-400">
                   Owner Notes
                 </label>
                 <textarea
                   rows={2}
                   value={ownerNotes}
                   onChange={(e) => setOwnerNotes(e.target.value)}
-                  className="mt-1 w-full rounded border border-slate-300 px-2.5 py-1.5 text-xs"
+                  className={inputClass}
                 />
               </div>
 
               {company.researchNotes && (
-                <div className="mt-2 rounded bg-slate-50 p-2 text-xs text-slate-600">
-                  <span className="font-medium text-slate-700">Research Notes: </span>
+                <div className="mt-2 rounded border border-slate-800 bg-slate-900 p-2 text-xs text-slate-300">
+                  <span className="font-medium text-slate-200">Research Notes: </span>
                   {company.researchNotes}
                 </div>
               )}
@@ -876,7 +879,7 @@ export function CompanyDetailDrawer({
                       ownerNotes: ownerNotes || null,
                     })
                   }
-                  className="rounded-md bg-slate-900 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+                  className="rounded-md bg-indigo-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
                 >
                   {saving ? 'Saving...' : 'Save Company Changes'}
                 </button>
@@ -884,15 +887,15 @@ export function CompanyDetailDrawer({
             </section>
 
             {/* Activity History & Manual Activity Logger */}
-            <section className="rounded-lg border border-slate-200 p-4">
+            <section className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
               <div className="mb-3 flex items-center justify-between">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                   Follow-Up Activity Log ({company.activities?.length ?? 0})
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowActivityForm(!showActivityForm)}
-                  className="inline-flex items-center gap-1 rounded border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Add Activity
@@ -902,27 +905,27 @@ export function CompanyDetailDrawer({
               {showActivityForm && (
                 <form
                   onSubmit={handleAddActivity}
-                  className="mb-4 space-y-2.5 rounded-md border border-slate-200 bg-slate-50 p-3 text-xs"
+                  className="mb-4 space-y-2.5 rounded-md border border-slate-800 bg-slate-900 p-3 text-xs"
                 >
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                     <div>
-                      <label className="block font-medium text-slate-600">Date</label>
+                      <label className="block font-medium text-slate-400">Date</label>
                       <input
                         type="date"
                         required
                         value={actDate}
                         onChange={(e) => setActDate(e.target.value)}
-                        className="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1"
+                        className="mt-0.5 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100"
                       />
                     </div>
                     <div>
-                      <label className="block font-medium text-slate-600">
+                      <label className="block font-medium text-slate-400">
                         Activity Type
                       </label>
                       <select
                         value={actType}
                         onChange={(e) => setActType(e.target.value)}
-                        className="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1"
+                        className="mt-0.5 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100"
                       >
                         {DROPDOWNS.Activity_Type.map((t) => (
                           <option key={t} value={t}>
@@ -932,11 +935,11 @@ export function CompanyDetailDrawer({
                       </select>
                     </div>
                     <div>
-                      <label className="block font-medium text-slate-600">Channel</label>
+                      <label className="block font-medium text-slate-400">Channel</label>
                       <select
                         value={actChannel}
                         onChange={(e) => setActChannel(e.target.value)}
-                        className="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1"
+                        className="mt-0.5 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100"
                       >
                         {DROPDOWNS.Channel.map((ch) => (
                           <option key={ch} value={ch}>
@@ -946,13 +949,13 @@ export function CompanyDetailDrawer({
                       </select>
                     </div>
                     <div>
-                      <label className="block font-medium text-slate-600">
+                      <label className="block font-medium text-slate-400">
                         Reply Status
                       </label>
                       <select
                         value={actReplyStatus}
                         onChange={(e) => setActReplyStatus(e.target.value)}
-                        className="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1"
+                        className="mt-0.5 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100"
                       >
                         {DROPDOWNS.Reply_Status.map((r) => (
                           <option key={r} value={r}>
@@ -962,11 +965,11 @@ export function CompanyDetailDrawer({
                       </select>
                     </div>
                     <div>
-                      <label className="block font-medium text-slate-600">Outcome</label>
+                      <label className="block font-medium text-slate-400">Outcome</label>
                       <select
                         value={actOutcome}
                         onChange={(e) => setActOutcome(e.target.value)}
-                        className="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1"
+                        className="mt-0.5 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100"
                       >
                         {DROPDOWNS.Outcome.map((o) => (
                           <option key={o} value={o}>
@@ -976,14 +979,14 @@ export function CompanyDetailDrawer({
                       </select>
                     </div>
                     <div>
-                      <label className="block font-medium text-slate-600">
+                      <label className="block font-medium text-slate-400">
                         Override Next Follow-Up Date
                       </label>
                       <input
                         type="date"
                         value={actNextDate}
                         onChange={(e) => setActNextDate(e.target.value)}
-                        className="mt-0.5 w-full rounded border border-slate-300 bg-white px-2 py-1"
+                        className="mt-0.5 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100"
                       />
                     </div>
                   </div>
@@ -992,47 +995,47 @@ export function CompanyDetailDrawer({
                       value={actSubject}
                       onChange={(e) => setActSubject(e.target.value)}
                       placeholder="Subject / Message Reference"
-                      className="rounded border border-slate-300 bg-white px-2 py-1"
+                      className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100 placeholder:text-slate-500"
                     />
                     <input
                       value={actProofUrl}
                       onChange={(e) => setActProofUrl(e.target.value)}
                       placeholder="Proof / Thread URL (https://...)"
-                      className="rounded border border-slate-300 bg-white px-2 py-1"
+                      className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100 placeholder:text-slate-500"
                     />
                   </div>
                   <input
                     value={actSummary}
                     onChange={(e) => setActSummary(e.target.value)}
                     placeholder="Short summary of outreach or reply..."
-                    className="w-full rounded border border-slate-300 bg-white px-2 py-1"
+                    className="w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100 placeholder:text-slate-500"
                   />
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <input
                       value={actNextAction}
                       onChange={(e) => setActNextAction(e.target.value)}
                       placeholder="Next action"
-                      className="rounded border border-slate-300 bg-white px-2 py-1"
+                      className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100 placeholder:text-slate-500"
                     />
                     <input
                       value={actNotes}
                       onChange={(e) => setActNotes(e.target.value)}
                       placeholder="Notes"
-                      className="rounded border border-slate-300 bg-white px-2 py-1"
+                      className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100 placeholder:text-slate-500"
                     />
                   </div>
                   <div className="flex justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => setShowActivityForm(false)}
-                      className="rounded border border-slate-200 bg-white px-2.5 py-1 text-slate-700"
+                      className="rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-slate-200 hover:bg-slate-700"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={saving}
-                      className="rounded bg-slate-900 px-3 py-1 font-medium text-white hover:bg-slate-800"
+                      className="rounded bg-indigo-600 px-3 py-1 font-medium text-white hover:bg-indigo-500"
                     >
                       Save Activity
                     </button>
@@ -1049,24 +1052,24 @@ export function CompanyDetailDrawer({
                   {company.activities.map((a) => (
                     <div
                       key={a.id}
-                      className="rounded-md border border-slate-200 bg-slate-50/50 p-2.5 text-xs"
+                      className="rounded-md border border-slate-800 bg-slate-900 p-2.5 text-xs"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-900">
+                        <span className="font-semibold text-slate-100">
                           {a.activityType}
                           {a.channel ? ` · ${a.channel}` : ''}
                         </span>
-                        <span className="text-slate-500">{a.activityDate || 'No date'}</span>
+                        <span className="text-slate-400">{a.activityDate || 'No date'}</span>
                       </div>
                       {a.subjectOrMessageRef && (
-                        <div className="mt-1 font-medium text-slate-700">
+                        <div className="mt-1 font-medium text-slate-300">
                           Ref: {a.subjectOrMessageRef}
                         </div>
                       )}
                       {a.activitySummary && (
-                        <div className="mt-0.5 text-slate-600">{a.activitySummary}</div>
+                        <div className="mt-0.5 text-slate-400">{a.activitySummary}</div>
                       )}
-                      <div className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
+                      <div className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
                         {a.replyStatus && <span>Reply: {a.replyStatus}</span>}
                         {a.outcome && <span>Outcome: {a.outcome}</span>}
                         {a.proofOrThreadUrl && (
@@ -1081,20 +1084,20 @@ export function CompanyDetailDrawer({
 
             {/* Change History */}
             {company.changeLogs && company.changeLogs.length > 0 && (
-              <section className="rounded-lg border border-slate-200 p-4">
-                <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <section className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
+                <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
                   <History className="h-3.5 w-3.5" />
                   Audit Change History
                 </div>
-                <div className="max-h-40 space-y-1 overflow-y-auto text-[11px] text-slate-600">
+                <div className="max-h-40 space-y-1 overflow-y-auto text-[11px] text-slate-400">
                   {company.changeLogs.map((log) => (
-                    <div key={log.id} className="flex items-center justify-between gap-2 border-b border-slate-100 py-1">
+                    <div key={log.id} className="flex items-center justify-between gap-2 border-b border-slate-800/80 py-1">
                       <div>
-                        <span className="font-mono font-medium text-slate-800">{log.field}</span>:{' '}
-                        <span className="text-slate-400">{log.oldValue || '∅'}</span> →{' '}
-                        <span className="text-slate-800">{log.newValue || '∅'}</span>
+                        <span className="font-mono font-medium text-slate-200">{log.field}</span>:{' '}
+                        <span className="text-slate-500">{log.oldValue || '∅'}</span> →{' '}
+                        <span className="text-slate-200">{log.newValue || '∅'}</span>
                       </div>
-                      <span className="shrink-0 text-slate-400">{log.source}</span>
+                      <span className="shrink-0 text-slate-500">{log.source}</span>
                     </div>
                   ))}
                 </div>
@@ -1109,10 +1112,9 @@ export function CompanyDetailDrawer({
   if (embedded) return content;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/40">
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/70">
       <div className="flex-1" onClick={onClose} />
-      <div className="h-full w-full max-w-3xl shadow-2xl">{content}</div>
+      <div className="h-full w-full max-w-3xl border-l border-slate-800 shadow-2xl">{content}</div>
     </div>
   );
 }
-
