@@ -178,6 +178,8 @@ describe('Internship CRM Domain & Importer', () => {
     // Overdue check
     const sOverdue = computeFollowUpState({
       ...s1,
+      outreachStatus: 'Email sent',
+      outcome: 'Pending',
       today: '2026-12-10',
     });
     expect(sOverdue.isOverdue).toBe(true);
@@ -186,6 +188,8 @@ describe('Internship CRM Domain & Importer', () => {
     // FU1 sent keeps FU2 scheduled
     const sFu1Sent = computeFollowUpState({
       ...s1,
+      outreachStatus: 'Email sent',
+      outcome: 'Pending',
       followUp1Status: 'Sent',
       today: '2026-12-10',
     });
@@ -197,6 +201,7 @@ describe('Internship CRM Domain & Importer', () => {
     const sReply = computeFollowUpState({
       ...sFu1Sent,
       outreachStatus: 'Replied',
+      outcome: 'Pending',
       today: '2026-12-12',
     });
     expect(sReply.followUpStatus).toBe('Reply received - stop');
