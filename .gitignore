@@ -9,3 +9,4 @@ prisma/dev.db-journal
 .env
 .env.*
 !.env.example
+Internship_Prospects_*.xlsx

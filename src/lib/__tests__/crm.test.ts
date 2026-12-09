@@ -440,5 +440,51 @@ describe('Internship CRM Domain & Importer', () => {
     expect(isBlockedPrivateHost('https://10.0.0.1')).toBe(true);
     expect(isBlockedPrivateHost('https://langfuse.com')).toBe(false);
   });
+
+  it('Normalizes common ChatGPT dropdown phrasings while rejecting unknown values', () => {
+    const buf = makeWorkbookBuffer([
+      {
+        Company_Name: 'Amazon',
+        Website_URL: 'https://www.amazon.com/',
+        Category_Code: 'C1_GLOBAL_MNC',
+        Internship_Status: 'Active relevant internship found',
+        India_Applicant_Eligibility: 'Eligible for India locations listed',
+      },
+      {
+        Company_Name: 'Qualcomm',
+        Website_URL: 'https://www.qualcomm.com/',
+        Category_Code: 'C1_GLOBAL_MNC',
+        Internship_Status: 'No relevant internship opening found',
+        India_Applicant_Eligibility: 'Eligible for India program (general criteria)',
+      },
+      {
+        Company_Name: 'GFF AI',
+        Website_URL: 'https://www.gffai.ai/',
+        Category_Code: 'REVIEW_REQUIRED',
+        Internship_Status: 'Hiring information unavailable',
+        India_Applicant_Eligibility: 'India-based role',
+      },
+      {
+        Company_Name: 'Bad Enum Co',
+        Internship_Status: 'Completely random nonsense',
+      },
+    ]);
+
+    const prev = buildImportPreview(buf, {
+      existingCompanies: [],
+      existingActivityIds: new Set(),
+    });
+
+    expect(prev.validNewCompanies.length).toBe(3);
+    expect(prev.validNewCompanies[0].data.internshipStatus).toBe('Open');
+    expect(prev.validNewCompanies[0].data.indiaApplicantEligibility).toBe('Eligible');
+    expect(prev.validNewCompanies[1].data.internshipStatus).toBe('No internship opening found');
+    expect(prev.validNewCompanies[1].data.indiaApplicantEligibility).toBe('Eligible');
+    expect(prev.validNewCompanies[2].data.internshipStatus).toBe('Unclear / needs verification');
+    expect(prev.validNewCompanies[2].data.indiaApplicantEligibility).toBe('Eligible');
+
+    expect(prev.invalidRows.length).toBe(1);
+    expect(prev.invalidRows[0].identifier).toBe('Bad Enum Co');
+  });
 });
 

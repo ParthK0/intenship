@@ -115,16 +115,70 @@ function normalizeHeaderKey(h: unknown): string {
     .replace(/\s+/g, '_');
 }
 
+const INTERNSHIP_STATUS_ALIASES: Record<string, string> = {
+  'active relevant internship found': 'Open',
+  'active internship found': 'Open',
+  'relevant internship found': 'Open',
+  'internship open': 'Open',
+  'openings found': 'Open',
+  'no relevant internship opening found': 'No internship opening found',
+  'no active internship found': 'No internship opening found',
+  'no internship found': 'No internship opening found',
+  'no opening found': 'No internship opening found',
+  'hiring information unavailable': 'Unclear / needs verification',
+  'needs verification': 'Unclear / needs verification',
+  'unclear': 'Unclear / needs verification',
+  'unknown': 'Unclear / needs verification',
+  'unable to verify': 'Unclear / needs verification',
+  'no relevant internship': 'No relevant role',
+  'no matching role': 'No relevant role',
+};
+
+const WORK_MODE_ALIASES: Record<string, string> = {
+  'onsite': 'On-site',
+  'on site': 'On-site',
+  'in-office': 'On-site',
+  'in office': 'On-site',
+};
+
+function normalizeEligibilityAlias(lower: string): string | null {
+  if (lower.startsWith('not eligible')) return 'Not eligible';
+  if (
+    lower.startsWith('eligible for india') ||
+    lower === 'india-based role' ||
+    lower === 'india based role' ||
+    lower === 'india location' ||
+    lower === 'india locations'
+  ) {
+    return 'Eligible';
+  }
+  if (lower === 'unknown' || lower === 'needs verification') return 'Unclear';
+  if (lower === 'n/a' || lower === 'na') return 'Not applicable';
+  return null;
+}
+
 function normalizeEnumMatch(
   raw: string | null,
-  allowed: readonly string[]
+  allowed: readonly string[],
+  fieldName?: string
 ): { value: string | null; valid: boolean } {
   if (!raw || !raw.trim()) return { value: null, valid: true };
   const cleaned = raw.trim().replace(/[–—]/g, '-');
-  const found = allowed.find(
-    (opt) => opt.toLowerCase() === cleaned.toLowerCase()
-  );
+  const lower = cleaned.toLowerCase();
+  const found = allowed.find((opt) => opt.toLowerCase() === lower);
   if (found) return { value: found, valid: true };
+
+  if (fieldName === 'Internship_Status' && INTERNSHIP_STATUS_ALIASES[lower]) {
+    return { value: INTERNSHIP_STATUS_ALIASES[lower], valid: true };
+  }
+  if (fieldName === 'Work_Mode' && WORK_MODE_ALIASES[lower]) {
+    return { value: WORK_MODE_ALIASES[lower], valid: true };
+  }
+  if (fieldName === 'India_Applicant_Eligibility') {
+    const mapped = normalizeEligibilityAlias(lower);
+    if (mapped) return { value: mapped, valid: true };
+  }
+
   return { value: cleaned, valid: false };
 }
 
@@ -344,7 +398,7 @@ export function buildImportPreview(
 
         for (const check of enumChecks) {
           const val = rawValues[check.field] ?? null;
-          const res = normalizeEnumMatch(val, check.allowed);
+          const res = normalizeEnumMatch(val, check.allowed, check.header);
           if (!res.valid) {
             rowErrors.push(
               `${check.header}: Invalid value "${val}". Allowed: ${check.allowed.join(', ')}`
