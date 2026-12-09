@@ -393,23 +393,23 @@ export function CompanyDetailDrawer({
     company?.country && company.country.trim().toLowerCase() !== 'india';
 
   const inputClass =
-    'mt-1 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-slate-100 placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none';
+    'mt-1 w-full rounded border border-neutral-800 bg-black px-2.5 py-1 text-xs text-white placeholder:text-neutral-500 focus:border-neutral-500 focus:outline-none';
 
   const content = (
-    <div className="flex h-full flex-col bg-slate-900 text-slate-100">
+    <div className="flex h-full flex-col bg-neutral-950 text-white">
       {/* Top Bar */}
-      <div className="flex items-start justify-between border-b border-slate-800 px-5 py-4">
+      <div className="flex items-start justify-between border-b border-neutral-800 px-5 py-4">
         <div className="min-w-0 pr-3">
           {company ? (
             <>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg font-semibold text-slate-100">
+                <h2 className="text-lg font-semibold text-white">
                   {company.companyName}
                 </h2>
                 <CategoryBadge code={company.categoryCode} />
                 <PriorityBadge priority={company.priority} />
               </div>
-              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-400">
                 <span className="font-mono">{company.recordId}</span>
                 <span>{company.country || 'Country unknown'}{company.cityOrRegion ? ` · ${company.cityOrRegion}` : ''}</span>
                 <span>{company.industry || 'Industry unknown'}</span>
@@ -420,14 +420,14 @@ export function CompanyDetailDrawer({
               </div>
             </>
           ) : (
-            <div className="text-sm text-slate-400">Loading company...</div>
+            <div className="text-sm text-neutral-400">Loading company...</div>
           )}
         </div>
         <div className="flex items-center gap-1.5">
           {!embedded && company && (
             <Link
               href={`/companies/${company.id}`}
-              className="rounded p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+              className="rounded p-1.5 text-neutral-400 hover:bg-neutral-900 hover:text-white"
               title="Open full page view"
             >
               <Maximize2 className="h-4 w-4" />
@@ -437,7 +437,7 @@ export function CompanyDetailDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="rounded p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+              className="rounded p-1.5 text-neutral-400 hover:bg-neutral-900 hover:text-white"
               aria-label="Close detail"
             >
               <X className="h-4 w-4" />
@@ -449,7 +449,7 @@ export function CompanyDetailDrawer({
       {/* Body */}
       <div className="flex-1 space-y-5 overflow-y-auto p-5">
         {loading && !company && (
-          <div className="py-12 text-center text-sm text-slate-400">
+          <div className="py-12 text-center text-sm text-neutral-400">
             Loading company details...
           </div>
         )}
@@ -467,13 +467,13 @@ export function CompanyDetailDrawer({
         {company && (
           <>
             {/* Claude Brief & Link Check Action Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-900/70 bg-indigo-950/30 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-neutral-800 bg-neutral-900 p-3">
               <div className="flex flex-wrap items-center gap-2">
                 {company.jobOpenings && company.jobOpenings.length > 1 && (
                   <select
                     value={selectedBriefJobId}
                     onChange={(e) => setSelectedBriefJobId(e.target.value)}
-                    className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-slate-200"
+                    className="rounded border border-neutral-800 bg-black px-2 py-1 text-xs text-neutral-200"
                   >
                     {company.jobOpenings.map((j) => (
                       <option key={j.id} value={j.id}>
@@ -485,7 +485,7 @@ export function CompanyDetailDrawer({
                 <button
                   type="button"
                   onClick={handleCopyClaudeBrief}
-                  className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-white text-black font-semibold px-3 py-1.5 text-xs font-medium hover:bg-neutral-200"
                 >
                   {copiedClaude ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                   {copiedClaude ? 'Copied Brief for Claude' : 'Copy Brief for Claude'}
@@ -495,7 +495,7 @@ export function CompanyDetailDrawer({
                 type="button"
                 disabled={checkingLinks}
                 onClick={handleCheckLinks}
-                className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-md border border-neutral-800 bg-neutral-900 px-3 py-1.5 text-xs font-medium text-neutral-200 hover:bg-neutral-800 disabled:opacity-50"
               >
                 <Link2 className="h-3.5 w-3.5" />
                 {checkingLinks ? 'Checking URLs...' : 'Check Links'}
@@ -552,8 +552,8 @@ export function CompanyDetailDrawer({
 
             {/* International eligibility alert */}
             {isInternational && (
-              <div className="flex items-center justify-between rounded-md border border-slate-800 bg-slate-950/60 px-3 py-2 text-xs">
-                <span className="font-medium text-slate-300">
+              <div className="flex items-center justify-between rounded-md border border-neutral-800 bg-black px-3 py-2 text-xs">
+                <span className="font-medium text-neutral-300">
                   India Applicant Eligibility (International company):
                 </span>
                 <span
@@ -571,9 +571,9 @@ export function CompanyDetailDrawer({
             )}
 
             {/* Key Links & Verification Dates */}
-            <section className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
+            <section className="rounded-lg border border-neutral-800 bg-black/60 p-4">
               <div className="mb-3 flex items-center justify-between">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
                   Links & Primary Opening
                 </h3>
                 <InternshipStatusBadge status={company.internshipStatus} />
@@ -581,63 +581,63 @@ export function CompanyDetailDrawer({
 
               <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2">
                 <div>
-                  <span className="text-slate-400">Official Website:</span>{' '}
+                  <span className="text-neutral-400">Official Website:</span>{' '}
                   <SafeExternalLink url={company.websiteUrl} />
                   <LinkHealthBadge entry={linkHealth.websiteUrl} />
                 </div>
                 <div>
-                  <span className="text-slate-400">Careers Page:</span>{' '}
+                  <span className="text-neutral-400">Careers Page:</span>{' '}
                   <SafeExternalLink url={company.careersUrl} />
                   <LinkHealthBadge entry={linkHealth.careersUrl} />
                 </div>
                 <div>
-                  <span className="text-slate-400">Company LinkedIn:</span>{' '}
+                  <span className="text-neutral-400">Company LinkedIn:</span>{' '}
                   <SafeExternalLink url={company.companyLinkedInUrl} />
                 </div>
                 <div>
-                  <span className="text-slate-400">Job URL:</span>{' '}
+                  <span className="text-neutral-400">Job URL:</span>{' '}
                   <SafeExternalLink url={company.jobUrl} />
                   <LinkHealthBadge entry={linkHealth.jobUrl} />
                 </div>
                 <div>
-                  <span className="text-slate-400">Role Title:</span>{' '}
-                  <span className="font-medium text-slate-100">
+                  <span className="text-neutral-400">Role Title:</span>{' '}
+                  <span className="font-medium text-white">
                     {company.internshipRoleTitle || '—'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400">Work Mode / Location:</span>{' '}
-                  <span className="text-slate-200">
+                  <span className="text-neutral-400">Work Mode / Location:</span>{' '}
+                  <span className="text-neutral-200">
                     {company.workMode || 'Unknown'}
                     {company.jobLocation ? ` (${company.jobLocation})` : ''}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400">Opening Verified Date:</span>{' '}
-                  <span className="text-slate-200">
+                  <span className="text-neutral-400">Opening Verified Date:</span>{' '}
+                  <span className="text-neutral-200">
                     {company.openingLastVerifiedDate || 'Not verified'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400">Application Deadline:</span>{' '}
-                  <span className="text-slate-200">
+                  <span className="text-neutral-400">Application Deadline:</span>{' '}
+                  <span className="text-neutral-200">
                     {company.applicationDeadline || '—'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400">Headcount Source:</span>{' '}
+                  <span className="text-neutral-400">Headcount Source:</span>{' '}
                   <SafeExternalLink url={company.headcountSourceUrl} />
                 </div>
                 <div>
-                  <span className="text-slate-400">Opening Source:</span>{' '}
+                  <span className="text-neutral-400">Opening Source:</span>{' '}
                   <SafeExternalLink url={company.openingSourceUrl} />
                 </div>
                 <div>
-                  <span className="text-slate-400">Research Source 1:</span>{' '}
+                  <span className="text-neutral-400">Research Source 1:</span>{' '}
                   <SafeExternalLink url={company.researchSourceUrl1} />
                 </div>
                 <div>
-                  <span className="text-slate-400">Research Source 2:</span>{' '}
+                  <span className="text-neutral-400">Research Source 2:</span>{' '}
                   <SafeExternalLink url={company.researchSourceUrl2} />
                 </div>
               </div>
@@ -646,28 +646,28 @@ export function CompanyDetailDrawer({
                 company.relevantTeamsOrRoles ||
                 company.techStackOrTools ||
                 company.whyCompanyFitsProfile) && (
-                <div className="mt-3 space-y-1.5 border-t border-slate-800 pt-3 text-xs text-slate-300">
+                <div className="mt-3 space-y-1.5 border-t border-neutral-800 pt-3 text-xs text-neutral-300">
                   {company.productOrServiceDesc && (
                     <p>
-                      <span className="font-medium text-slate-400">Product: </span>
+                      <span className="font-medium text-neutral-400">Product: </span>
                       {company.productOrServiceDesc}
                     </p>
                   )}
                   {company.relevantTeamsOrRoles && (
                     <p>
-                      <span className="font-medium text-slate-400">Teams / Roles: </span>
+                      <span className="font-medium text-neutral-400">Teams / Roles: </span>
                       {company.relevantTeamsOrRoles}
                     </p>
                   )}
                   {company.techStackOrTools && (
                     <p>
-                      <span className="font-medium text-slate-400">Tech Stack: </span>
+                      <span className="font-medium text-neutral-400">Tech Stack: </span>
                       {company.techStackOrTools}
                     </p>
                   )}
                   {company.whyCompanyFitsProfile && (
                     <p>
-                      <span className="font-medium text-slate-400">Fit Rationale: </span>
+                      <span className="font-medium text-neutral-400">Fit Rationale: </span>
                       {company.whyCompanyFitsProfile}
                     </p>
                   )}
@@ -676,18 +676,18 @@ export function CompanyDetailDrawer({
             </section>
 
             {/* Multi-Role Openings (JobOpening) */}
-            <section className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
+            <section className="rounded-lg border border-neutral-800 bg-black/60 p-4">
               <div className="mb-3 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Briefcase className="h-4 w-4 text-slate-400" />
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  <Briefcase className="h-4 w-4 text-neutral-400" />
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
                     Roles & Openings ({company.jobOpenings?.length ?? 0})
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowJobForm(!showJobForm)}
-                  className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                  className="inline-flex items-center gap-1 rounded border border-neutral-800 bg-neutral-900 px-2.5 py-1 text-xs font-medium text-neutral-200 hover:bg-neutral-800"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Add Role
@@ -697,7 +697,7 @@ export function CompanyDetailDrawer({
               {showJobForm && (
                 <form
                   onSubmit={handleCreateJob}
-                  className="mb-3 space-y-2 rounded-md border border-slate-800 bg-slate-900 p-3 text-xs"
+                  className="mb-3 space-y-2 rounded-md border border-neutral-800 bg-neutral-950 p-3 text-xs"
                 >
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <input
@@ -705,18 +705,18 @@ export function CompanyDetailDrawer({
                       value={jobRoleTitle}
                       onChange={(e) => setJobRoleTitle(e.target.value)}
                       placeholder="Role title (e.g. ML Engineering Intern)"
-                      className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-slate-100 placeholder:text-slate-500"
+                      className="rounded border border-neutral-800 bg-black px-2.5 py-1.5 text-white placeholder:text-neutral-500"
                     />
                     <input
                       value={jobUrlInput}
                       onChange={(e) => setJobUrlInput(e.target.value)}
                       placeholder="Job URL (https://...)"
-                      className="rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-slate-100 placeholder:text-slate-500"
+                      className="rounded border border-neutral-800 bg-black px-2.5 py-1.5 text-white placeholder:text-neutral-500"
                     />
                     <select
                       value={jobWorkMode}
                       onChange={(e) => setJobWorkMode(e.target.value)}
-                      className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5 text-slate-100"
+                      className="rounded border border-neutral-800 bg-black px-2 py-1.5 text-white"
                     >
                       {DROPDOWNS.Work_Mode.map((w) => (
                         <option key={w} value={w}>{w}</option>
@@ -726,18 +726,18 @@ export function CompanyDetailDrawer({
                       type="date"
                       value={jobDeadline}
                       onChange={(e) => setJobDeadline(e.target.value)}
-                      className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5 text-slate-100"
+                      className="rounded border border-neutral-800 bg-black px-2 py-1.5 text-white"
                     />
                     <select
                       value={jobAppStatus}
                       onChange={(e) => setJobAppStatus(e.target.value)}
-                      className="rounded border border-slate-700 bg-slate-950 px-2 py-1.5 text-slate-100"
+                      className="rounded border border-neutral-800 bg-black px-2 py-1.5 text-white"
                     >
                       {JOB_APPLICATION_STATUSES.map((st) => (
                         <option key={st} value={st}>{st}</option>
                       ))}
                     </select>
-                    <label className="flex items-center gap-2 text-slate-300">
+                    <label className="flex items-center gap-2 text-neutral-300">
                       <input
                         type="checkbox"
                         checked={jobIsPrimary}
@@ -750,20 +750,20 @@ export function CompanyDetailDrawer({
                     value={jobNotes}
                     onChange={(e) => setJobNotes(e.target.value)}
                     placeholder="Role notes..."
-                    className="w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-slate-100 placeholder:text-slate-500"
+                    className="w-full rounded border border-neutral-800 bg-black px-2.5 py-1.5 text-white placeholder:text-neutral-500"
                   />
                   <div className="flex justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => setShowJobForm(false)}
-                      className="rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-slate-200"
+                      className="rounded border border-neutral-800 bg-neutral-900 px-2.5 py-1 text-neutral-200"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={saving}
-                      className="rounded bg-indigo-600 px-3 py-1 font-medium text-white hover:bg-indigo-500"
+                      className="rounded bg-white text-black font-semibold px-3 py-1 font-medium hover:bg-neutral-200"
                     >
                       Save Role
                     </button>
@@ -772,7 +772,7 @@ export function CompanyDetailDrawer({
               )}
 
               {(!company.jobOpenings || company.jobOpenings.length === 0) ? (
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-neutral-500">
                   No separate JobOpening rows yet. Add roles here when tracking multiple tracks under {company.companyName}.
                 </p>
               ) : (
@@ -780,23 +780,23 @@ export function CompanyDetailDrawer({
                   {company.jobOpenings.map((job) => (
                     <div
                       key={job.id}
-                      className="flex flex-col justify-between gap-2 rounded-md border border-slate-800 bg-slate-900 p-2.5 text-xs sm:flex-row sm:items-center"
+                      className="flex flex-col justify-between gap-2 rounded-md border border-neutral-800 bg-neutral-950 p-2.5 text-xs sm:flex-row sm:items-center"
                     >
                       <div className="space-y-0.5">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-semibold text-slate-100">{job.roleTitle}</span>
+                          <span className="font-semibold text-white">{job.roleTitle}</span>
                           {job.isPrimary && (
-                            <span className="rounded border border-indigo-800 bg-indigo-950/70 px-1.5 py-0.5 text-[10px] font-medium text-indigo-300">
+                            <span className="rounded border border-neutral-700 bg-neutral-900 px-1.5 py-0.5 text-[10px] font-medium text-neutral-200">
                               Primary
                             </span>
                           )}
                           {job.lastLinkStatus && (
-                            <span className="text-[10px] text-slate-400">
+                            <span className="text-[10px] text-neutral-400">
                               ({job.lastLinkStatus})
                             </span>
                           )}
                         </div>
-                        <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+                        <div className="flex flex-wrap items-center gap-3 text-[11px] text-neutral-400">
                           {job.jobUrl && <SafeExternalLink url={job.jobUrl} label="Job URL" />}
                           {job.applicationDeadline && <span>Deadline: {job.applicationDeadline}</span>}
                           {job.workMode && <span>{job.workMode}</span>}
@@ -808,7 +808,7 @@ export function CompanyDetailDrawer({
                           onChange={(e) =>
                             handleUpdateJob(job, { applicationStatus: e.target.value })
                           }
-                          className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-slate-200"
+                          className="rounded border border-neutral-800 bg-black px-2 py-1 text-[11px] text-neutral-200"
                         >
                           {JOB_APPLICATION_STATUSES.map((st) => (
                             <option key={st} value={st}>{st}</option>
@@ -819,7 +819,7 @@ export function CompanyDetailDrawer({
                             type="button"
                             onClick={() => handleUpdateJob(job, { isPrimary: true })}
                             title="Promote to primary role"
-                            className="rounded border border-slate-700 bg-slate-800 p-1 text-slate-300 hover:bg-slate-700"
+                            className="rounded border border-neutral-800 bg-neutral-900 p-1 text-neutral-300 hover:bg-neutral-800"
                           >
                             <Star className="h-3.5 w-3.5" />
                           </button>
@@ -828,7 +828,7 @@ export function CompanyDetailDrawer({
                           type="button"
                           onClick={() => handleDeleteJob(job.id)}
                           title="Delete role"
-                          className="rounded border border-slate-700 bg-slate-800 p-1 text-rose-400 hover:bg-rose-950"
+                          className="rounded border border-neutral-800 bg-neutral-900 p-1 text-rose-400 hover:bg-rose-950"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -840,45 +840,45 @@ export function CompanyDetailDrawer({
             </section>
 
             {/* Follow-up Workflow Controls */}
-            <section className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
+            <section className="rounded-lg border border-neutral-800 bg-black/60 p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <CalendarClock className="h-4 w-4 text-slate-400" />
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  <CalendarClock className="h-4 w-4 text-neutral-400" />
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
                     Follow-Up Workflow
                   </h3>
                 </div>
                 <OutreachStatusBadge status={company.outreachStatus} />
               </div>
 
-              <div className="mb-3 grid grid-cols-2 gap-2 rounded-md border border-slate-800 bg-slate-900 p-3 text-xs sm:grid-cols-4">
+              <div className="mb-3 grid grid-cols-2 gap-2 rounded-md border border-neutral-800 bg-neutral-950 p-3 text-xs sm:grid-cols-4">
                 <div>
-                  <div className="text-slate-400">First Contact</div>
-                  <div className="font-medium text-slate-100">
+                  <div className="text-neutral-400">First Contact</div>
+                  <div className="font-medium text-white">
                     {company.firstContactDate || '—'}
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-400">Follow-up 1 (+7d)</div>
-                  <div className="font-medium text-slate-100">
+                  <div className="text-neutral-400">Follow-up 1 (+7d)</div>
+                  <div className="font-medium text-white">
                     {company.followUp1Due || '—'}{' '}
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] text-neutral-400">
                       ({company.followUp1Status})
                     </span>
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-400">Follow-up 2 (+14d)</div>
-                  <div className="font-medium text-slate-100">
+                  <div className="text-neutral-400">Follow-up 2 (+14d)</div>
+                  <div className="font-medium text-white">
                     {company.followUp2Due || '—'}{' '}
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] text-neutral-400">
                       ({company.followUp2Status})
                     </span>
                   </div>
                 </div>
                 <div>
-                  <div className="text-slate-400">Follow-up State</div>
-                  <div className="font-semibold text-slate-100">
+                  <div className="text-neutral-400">Follow-up State</div>
+                  <div className="font-semibold text-white">
                     {company.computedFollowUp?.followUpStatus || company.followUpStatus}
                   </div>
                 </div>
@@ -903,7 +903,7 @@ export function CompanyDetailDrawer({
                       'Initial email logged; Follow-up 1 (+7d) and Follow-up 2 (+14d) scheduled.'
                     )
                   }
-                  className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                  className="inline-flex items-center gap-1 rounded border border-neutral-800 bg-neutral-900 px-2.5 py-1 text-xs font-medium text-neutral-200 hover:bg-neutral-800"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   Log Email Sent
@@ -925,7 +925,7 @@ export function CompanyDetailDrawer({
                       'LinkedIn outreach logged; Follow-up 1 (+7d) and Follow-up 2 (+14d) scheduled.'
                     )
                   }
-                  className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                  className="inline-flex items-center gap-1 rounded border border-neutral-800 bg-neutral-900 px-2.5 py-1 text-xs font-medium text-neutral-200 hover:bg-neutral-800"
                 >
                   <MessageSquare className="h-3.5 w-3.5" />
                   Log LinkedIn Sent
@@ -945,7 +945,7 @@ export function CompanyDetailDrawer({
                       'Follow-up 1 marked sent. Follow-up 2 remains scheduled.'
                     )
                   }
-                  className="inline-flex items-center gap-1 rounded border border-indigo-800 bg-indigo-950/70 px-2.5 py-1 text-xs font-medium text-indigo-300 hover:bg-indigo-900/70"
+                  className="inline-flex items-center gap-1 rounded border border-neutral-700 bg-neutral-900 px-2.5 py-1 text-xs font-medium text-neutral-200 hover:bg-neutral-800"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   Log Follow-up 1 Sent
@@ -965,7 +965,7 @@ export function CompanyDetailDrawer({
                       'Follow-up 2 marked sent.'
                     )
                   }
-                  className="inline-flex items-center gap-1 rounded border border-indigo-800 bg-indigo-950/70 px-2.5 py-1 text-xs font-medium text-indigo-300 hover:bg-indigo-900/70"
+                  className="inline-flex items-center gap-1 rounded border border-neutral-700 bg-neutral-900 px-2.5 py-1 text-xs font-medium text-neutral-200 hover:bg-neutral-800"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   Log Follow-up 2 Sent
@@ -994,9 +994,9 @@ export function CompanyDetailDrawer({
               </div>
 
               {/* Editable CRM & Follow-up Fields */}
-              <div className="grid grid-cols-1 gap-3 border-t border-slate-800 pt-3 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 border-t border-neutral-800 pt-3 sm:grid-cols-3">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400">
+                  <label className="block text-[11px] font-medium text-neutral-400">
                     Category Code
                   </label>
                   <select
@@ -1012,7 +1012,7 @@ export function CompanyDetailDrawer({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400">
+                  <label className="block text-[11px] font-medium text-neutral-400">
                     Internship Status
                   </label>
                   <select
@@ -1028,7 +1028,7 @@ export function CompanyDetailDrawer({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400">
+                  <label className="block text-[11px] font-medium text-neutral-400">
                     Priority
                   </label>
                   <select
@@ -1044,7 +1044,7 @@ export function CompanyDetailDrawer({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400">
+                  <label className="block text-[11px] font-medium text-neutral-400">
                     Outreach Status
                   </label>
                   <select
@@ -1060,7 +1060,7 @@ export function CompanyDetailDrawer({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400">
+                  <label className="block text-[11px] font-medium text-neutral-400">
                     Outcome
                   </label>
                   <select
@@ -1076,7 +1076,7 @@ export function CompanyDetailDrawer({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400">
+                  <label className="block text-[11px] font-medium text-neutral-400">
                     India Eligibility
                   </label>
                   <select
@@ -1093,7 +1093,7 @@ export function CompanyDetailDrawer({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400">
+                  <label className="block text-[11px] font-medium text-neutral-400">
                     First Contact Date
                   </label>
                   <input
@@ -1104,7 +1104,7 @@ export function CompanyDetailDrawer({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400">
+                  <label className="block text-[11px] font-medium text-neutral-400">
                     Follow-up 1 Due
                   </label>
                   <input
@@ -1115,7 +1115,7 @@ export function CompanyDetailDrawer({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400">
+                  <label className="block text-[11px] font-medium text-neutral-400">
                     Follow-up 2 Due
                   </label>
                   <input
@@ -1129,20 +1129,20 @@ export function CompanyDetailDrawer({
             </section>
 
             {/* Contact Strategy Helper & Claude Tailoring Tracking */}
-            <section className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            <section className="rounded-lg border border-neutral-800 bg-black/60 p-4">
+              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-neutral-400">
                 Contact Strategy & Claude Tailoring Tracking
               </h3>
               {guidance && (
-                <div className="mb-3 rounded-md border border-slate-800 bg-slate-900 p-3 text-xs text-slate-300">
-                  <div className="font-medium text-slate-100">
+                <div className="mb-3 rounded-md border border-neutral-800 bg-neutral-950 p-3 text-xs text-neutral-300">
+                  <div className="font-medium text-white">
                     {guidance.matchedBandLabel}: {guidance.primaryRoles}
                   </div>
-                  <div className="mt-1 text-slate-400">
+                  <div className="mt-1 text-neutral-400">
                     Secondary route: {guidance.secondaryRoute}
                   </div>
-                  <div className="mt-1 flex items-start gap-1.5 text-[11px] text-slate-400">
-                    <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+                  <div className="mt-1 flex items-start gap-1.5 text-[11px] text-neutral-400">
+                    <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-neutral-400" />
                     <span>{guidance.emailSafetyNote}</span>
                   </div>
                 </div>
@@ -1150,7 +1150,7 @@ export function CompanyDetailDrawer({
 
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400">
+                  <label className="block text-[11px] font-medium text-neutral-400">
                     Tailored Resume Version (Claude)
                   </label>
                   <input
@@ -1161,7 +1161,7 @@ export function CompanyDetailDrawer({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400">
+                  <label className="block text-[11px] font-medium text-neutral-400">
                     Pitch Angle (Claude)
                   </label>
                   <input
@@ -1172,7 +1172,7 @@ export function CompanyDetailDrawer({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400">
+                  <label className="block text-[11px] font-medium text-neutral-400">
                     Contact Name
                   </label>
                   <input
@@ -1183,7 +1183,7 @@ export function CompanyDetailDrawer({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400">
+                  <label className="block text-[11px] font-medium text-neutral-400">
                     Contact Title / Role
                   </label>
                   <input
@@ -1194,7 +1194,7 @@ export function CompanyDetailDrawer({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400">
+                  <label className="block text-[11px] font-medium text-neutral-400">
                     Contact LinkedIn URL
                   </label>
                   <input
@@ -1204,7 +1204,7 @@ export function CompanyDetailDrawer({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400">
+                  <label className="block text-[11px] font-medium text-neutral-400">
                     Public Professional Email
                   </label>
                   <input
@@ -1214,7 +1214,7 @@ export function CompanyDetailDrawer({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium text-slate-400">
+                  <label className="block text-[11px] font-medium text-neutral-400">
                     Email Verification Status
                   </label>
                   <select
@@ -1242,7 +1242,7 @@ export function CompanyDetailDrawer({
               </div>
 
               <div className="mt-3">
-                <label className="block text-[11px] font-medium text-slate-400">
+                <label className="block text-[11px] font-medium text-neutral-400">
                   Owner Notes
                 </label>
                 <textarea
@@ -1254,8 +1254,8 @@ export function CompanyDetailDrawer({
               </div>
 
               {company.researchNotes && (
-                <div className="mt-2 rounded border border-slate-800 bg-slate-900 p-2 text-xs text-slate-300">
-                  <span className="font-medium text-slate-200">Research Notes: </span>
+                <div className="mt-2 rounded border border-neutral-800 bg-neutral-950 p-2 text-xs text-neutral-300">
+                  <span className="font-medium text-neutral-200">Research Notes: </span>
                   {company.researchNotes}
                 </div>
               )}
@@ -1285,7 +1285,7 @@ export function CompanyDetailDrawer({
                       ownerNotes: ownerNotes || null,
                     })
                   }
-                  className="rounded-md bg-indigo-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
+                  className="rounded-md bg-white text-black font-semibold px-3.5 py-1.5 text-xs font-medium hover:bg-neutral-200 disabled:opacity-50"
                 >
                   {saving ? 'Saving...' : 'Save Company Changes'}
                 </button>
@@ -1293,15 +1293,15 @@ export function CompanyDetailDrawer({
             </section>
 
             {/* Activity History & Manual Activity Logger */}
-            <section className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
+            <section className="rounded-lg border border-neutral-800 bg-black/60 p-4">
               <div className="mb-3 flex items-center justify-between">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
                   Follow-Up Activity Log ({company.activities?.length ?? 0})
                 </h3>
                 <button
                   type="button"
                   onClick={() => setShowActivityForm(!showActivityForm)}
-                  className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                  className="inline-flex items-center gap-1 rounded border border-neutral-800 bg-neutral-900 px-2.5 py-1 text-xs font-medium text-neutral-200 hover:bg-neutral-800"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Add Activity
@@ -1311,27 +1311,27 @@ export function CompanyDetailDrawer({
               {showActivityForm && (
                 <form
                   onSubmit={handleAddActivity}
-                  className="mb-4 space-y-2.5 rounded-md border border-slate-800 bg-slate-900 p-3 text-xs"
+                  className="mb-4 space-y-2.5 rounded-md border border-neutral-800 bg-neutral-950 p-3 text-xs"
                 >
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                     <div>
-                      <label className="block font-medium text-slate-400">Date</label>
+                      <label className="block font-medium text-neutral-400">Date</label>
                       <input
                         type="date"
                         required
                         value={actDate}
                         onChange={(e) => setActDate(e.target.value)}
-                        className="mt-0.5 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100"
+                        className="mt-0.5 w-full rounded border border-neutral-800 bg-black px-2 py-1 text-white"
                       />
                     </div>
                     <div>
-                      <label className="block font-medium text-slate-400">
+                      <label className="block font-medium text-neutral-400">
                         Activity Type
                       </label>
                       <select
                         value={actType}
                         onChange={(e) => setActType(e.target.value)}
-                        className="mt-0.5 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100"
+                        className="mt-0.5 w-full rounded border border-neutral-800 bg-black px-2 py-1 text-white"
                       >
                         {DROPDOWNS.Activity_Type.map((t) => (
                           <option key={t} value={t}>
@@ -1341,11 +1341,11 @@ export function CompanyDetailDrawer({
                       </select>
                     </div>
                     <div>
-                      <label className="block font-medium text-slate-400">Channel</label>
+                      <label className="block font-medium text-neutral-400">Channel</label>
                       <select
                         value={actChannel}
                         onChange={(e) => setActChannel(e.target.value)}
-                        className="mt-0.5 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100"
+                        className="mt-0.5 w-full rounded border border-neutral-800 bg-black px-2 py-1 text-white"
                       >
                         {DROPDOWNS.Channel.map((ch) => (
                           <option key={ch} value={ch}>
@@ -1355,13 +1355,13 @@ export function CompanyDetailDrawer({
                       </select>
                     </div>
                     <div>
-                      <label className="block font-medium text-slate-400">
+                      <label className="block font-medium text-neutral-400">
                         Reply Status
                       </label>
                       <select
                         value={actReplyStatus}
                         onChange={(e) => setActReplyStatus(e.target.value)}
-                        className="mt-0.5 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100"
+                        className="mt-0.5 w-full rounded border border-neutral-800 bg-black px-2 py-1 text-white"
                       >
                         {DROPDOWNS.Reply_Status.map((r) => (
                           <option key={r} value={r}>
@@ -1371,11 +1371,11 @@ export function CompanyDetailDrawer({
                       </select>
                     </div>
                     <div>
-                      <label className="block font-medium text-slate-400">Outcome</label>
+                      <label className="block font-medium text-neutral-400">Outcome</label>
                       <select
                         value={actOutcome}
                         onChange={(e) => setActOutcome(e.target.value)}
-                        className="mt-0.5 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100"
+                        className="mt-0.5 w-full rounded border border-neutral-800 bg-black px-2 py-1 text-white"
                       >
                         {DROPDOWNS.Outcome.map((o) => (
                           <option key={o} value={o}>
@@ -1385,14 +1385,14 @@ export function CompanyDetailDrawer({
                       </select>
                     </div>
                     <div>
-                      <label className="block font-medium text-slate-400">
+                      <label className="block font-medium text-neutral-400">
                         Override Next Follow-Up Date
                       </label>
                       <input
                         type="date"
                         value={actNextDate}
                         onChange={(e) => setActNextDate(e.target.value)}
-                        className="mt-0.5 w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100"
+                        className="mt-0.5 w-full rounded border border-neutral-800 bg-black px-2 py-1 text-white"
                       />
                     </div>
                   </div>
@@ -1401,59 +1401,59 @@ export function CompanyDetailDrawer({
                       value={actSubject}
                       onChange={(e) => setActSubject(e.target.value)}
                       placeholder="Subject / Message Reference"
-                      className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100 placeholder:text-slate-500"
+                      className="rounded border border-neutral-800 bg-black px-2 py-1 text-white placeholder:text-neutral-500"
                     />
                     <input
                       value={actProofUrl}
                       onChange={(e) => setActProofUrl(e.target.value)}
                       placeholder="Proof / Thread URL (https://...)"
-                      className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100 placeholder:text-slate-500"
+                      className="rounded border border-neutral-800 bg-black px-2 py-1 text-white placeholder:text-neutral-500"
                     />
                     <input
                       value={actResumeVer}
                       onChange={(e) => setActResumeVer(e.target.value)}
                       placeholder="Resume version used"
-                      className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100 placeholder:text-slate-500"
+                      className="rounded border border-neutral-800 bg-black px-2 py-1 text-white placeholder:text-neutral-500"
                     />
                     <input
                       value={actPitchAngle}
                       onChange={(e) => setActPitchAngle(e.target.value)}
                       placeholder="Pitch angle used"
-                      className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100 placeholder:text-slate-500"
+                      className="rounded border border-neutral-800 bg-black px-2 py-1 text-white placeholder:text-neutral-500"
                     />
                   </div>
                   <input
                     value={actSummary}
                     onChange={(e) => setActSummary(e.target.value)}
                     placeholder="Short summary of outreach or reply..."
-                    className="w-full rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100 placeholder:text-slate-500"
+                    className="w-full rounded border border-neutral-800 bg-black px-2 py-1 text-white placeholder:text-neutral-500"
                   />
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <input
                       value={actNextAction}
                       onChange={(e) => setActNextAction(e.target.value)}
                       placeholder="Next action"
-                      className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100 placeholder:text-slate-500"
+                      className="rounded border border-neutral-800 bg-black px-2 py-1 text-white placeholder:text-neutral-500"
                     />
                     <input
                       value={actNotes}
                       onChange={(e) => setActNotes(e.target.value)}
                       placeholder="Notes"
-                      className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100 placeholder:text-slate-500"
+                      className="rounded border border-neutral-800 bg-black px-2 py-1 text-white placeholder:text-neutral-500"
                     />
                   </div>
                   <div className="flex justify-end gap-2">
                     <button
                       type="button"
                       onClick={() => setShowActivityForm(false)}
-                      className="rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-slate-200 hover:bg-slate-700"
+                      className="rounded border border-neutral-800 bg-neutral-900 px-2.5 py-1 text-neutral-200 hover:bg-neutral-800"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={saving}
-                      className="rounded bg-indigo-600 px-3 py-1 font-medium text-white hover:bg-indigo-500"
+                      className="rounded bg-white text-black font-semibold px-3 py-1 font-medium hover:bg-neutral-200"
                     >
                       Save Activity
                     </button>
@@ -1462,7 +1462,7 @@ export function CompanyDetailDrawer({
               )}
 
               {(!company.activities || company.activities.length === 0) ? (
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-neutral-500">
                   No outreach activities logged yet.
                 </p>
               ) : (
@@ -1470,24 +1470,24 @@ export function CompanyDetailDrawer({
                   {company.activities.map((a) => (
                     <div
                       key={a.id}
-                      className="rounded-md border border-slate-800 bg-slate-900 p-2.5 text-xs"
+                      className="rounded-md border border-neutral-800 bg-neutral-950 p-2.5 text-xs"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-100">
+                        <span className="font-semibold text-white">
                           {a.activityType}
                           {a.channel ? ` · ${a.channel}` : ''}
                         </span>
-                        <span className="text-slate-400">{a.activityDate || 'No date'}</span>
+                        <span className="text-neutral-400">{a.activityDate || 'No date'}</span>
                       </div>
                       {a.subjectOrMessageRef && (
-                        <div className="mt-1 font-medium text-slate-300">
+                        <div className="mt-1 font-medium text-neutral-300">
                           Ref: {a.subjectOrMessageRef}
                         </div>
                       )}
                       {a.activitySummary && (
-                        <div className="mt-0.5 text-slate-400">{a.activitySummary}</div>
+                        <div className="mt-0.5 text-neutral-400">{a.activitySummary}</div>
                       )}
-                      <div className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+                      <div className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-neutral-400">
                         {a.replyStatus && <span>Reply: {a.replyStatus}</span>}
                         {a.outcome && <span>Outcome: {a.outcome}</span>}
                         {a.resumeVersion && <span>Resume: {a.resumeVersion}</span>}
@@ -1504,20 +1504,20 @@ export function CompanyDetailDrawer({
 
             {/* Change History */}
             {company.changeLogs && company.changeLogs.length > 0 && (
-              <section className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
-                <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <section className="rounded-lg border border-neutral-800 bg-black/60 p-4">
+                <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-neutral-400">
                   <History className="h-3.5 w-3.5" />
                   Audit Change History
                 </div>
-                <div className="max-h-40 space-y-1 overflow-y-auto text-[11px] text-slate-400">
+                <div className="max-h-40 space-y-1 overflow-y-auto text-[11px] text-neutral-400">
                   {company.changeLogs.map((log) => (
-                    <div key={log.id} className="flex items-center justify-between gap-2 border-b border-slate-800/80 py-1">
+                    <div key={log.id} className="flex items-center justify-between gap-2 border-b border-neutral-800 py-1">
                       <div>
-                        <span className="font-mono font-medium text-slate-200">{log.field}</span>:{' '}
-                        <span className="text-slate-500">{log.oldValue || '∅'}</span> →{' '}
-                        <span className="text-slate-200">{log.newValue || '∅'}</span>
+                        <span className="font-mono font-medium text-neutral-200">{log.field}</span>:{' '}
+                        <span className="text-neutral-500">{log.oldValue || '∅'}</span> →{' '}
+                        <span className="text-neutral-200">{log.newValue || '∅'}</span>
                       </div>
-                      <span className="shrink-0 text-slate-500">{log.source}</span>
+                      <span className="shrink-0 text-neutral-500">{log.source}</span>
                     </div>
                   ))}
                 </div>
@@ -1534,7 +1534,7 @@ export function CompanyDetailDrawer({
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/70">
       <div className="flex-1" onClick={onClose} />
-      <div className="h-full w-full max-w-3xl border-l border-slate-800 shadow-2xl">{content}</div>
+      <div className="h-full w-full max-w-3xl border-l border-neutral-800 shadow-2xl">{content}</div>
     </div>
   );
 }

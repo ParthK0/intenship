@@ -33,32 +33,32 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   }
 
   const navLinkClass = (active: boolean) =>
-    `flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+    `flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
       active
-        ? 'bg-indigo-600 text-white'
-        : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+        ? 'bg-neutral-800 text-white border border-neutral-700/80'
+        : 'text-neutral-400 hover:bg-neutral-900 hover:text-neutral-100 border border-transparent'
     }`;
 
   return (
     <div className="flex h-full flex-col justify-between">
       <div className="space-y-6">
-        <div className="px-3 pt-1">
+        <div className="px-2 pt-1">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-indigo-600 text-xs font-bold text-white">
+            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs font-bold text-black">
               IC
             </div>
             <div>
-              <div className="text-sm font-semibold text-slate-100 leading-tight">
+              <div className="text-sm font-semibold text-white leading-tight">
                 Internship CRM
               </div>
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[11px] text-neutral-500">
                 Manual outreach tracker
               </div>
             </div>
           </div>
         </div>
 
-        <nav className="space-y-1">
+        <nav className="space-y-0.5">
           <Link
             href="/"
             onClick={onNavigate}
@@ -110,7 +110,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         </nav>
 
         <div>
-          <div className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <div className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
             Categories
           </div>
           <nav className="space-y-0.5">
@@ -122,19 +122,19 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                   key={cat.code}
                   href={`/companies?category=${cat.code}`}
                   onClick={onNavigate}
-                  className={`flex items-center justify-between rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`flex items-center justify-between rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                     isActive
-                      ? 'bg-indigo-600 text-white'
+                      ? 'bg-neutral-800 text-white border border-neutral-700/80'
                       : isReview
-                      ? 'text-amber-300 hover:bg-amber-950/60'
-                      : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                      ? 'text-amber-300 hover:bg-neutral-900 border border-transparent'
+                      : 'text-neutral-400 hover:bg-neutral-900 hover:text-neutral-100 border border-transparent'
                   }`}
                 >
                   <span className="flex items-center gap-2 truncate">
                     {isReview ? (
-                      <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                      <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-400" />
                     ) : (
-                      <span className="inline-block w-6 shrink-0 font-mono text-[10px] opacity-75">
+                      <span className="inline-block w-6 shrink-0 font-mono text-[10px] text-neutral-500">
                         {cat.code.split('_')[0]}
                       </span>
                     )}
@@ -147,22 +147,22 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         </div>
       </div>
 
-      <div className="space-y-3 border-t border-slate-800 pt-4">
-        <div className="px-2">
-          <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+      <div className="space-y-3 border-t border-neutral-800 pt-4">
+        <div className="px-1">
+          <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
             Backup Export
           </div>
           <div className="grid grid-cols-2 gap-1.5">
             <a
               href="/api/export?format=xlsx"
-              className="flex items-center justify-center gap-1 rounded border border-slate-700 bg-slate-800 px-2 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+              className="flex items-center justify-center gap-1 rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1.5 text-xs font-medium text-neutral-200 hover:bg-neutral-800"
             >
               <Download className="h-3 w-3" />
               .xlsx
             </a>
             <a
               href="/api/export?format=csv"
-              className="flex items-center justify-center gap-1 rounded border border-slate-700 bg-slate-800 px-2 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+              className="flex items-center justify-center gap-1 rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1.5 text-xs font-medium text-neutral-200 hover:bg-neutral-800"
             >
               <Download className="h-3 w-3" />
               .csv
@@ -170,20 +170,20 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           </div>
           <a
             href="/api/export/ics?scope=all"
-            className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded border border-slate-700 bg-slate-800/80 px-2 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+            className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-md border border-neutral-800 bg-neutral-900 px-2 py-1.5 text-xs font-medium text-neutral-200 hover:bg-neutral-800"
           >
-            <CalendarPlus className="h-3.5 w-3.5 text-indigo-400" />
+            <CalendarPlus className="h-3.5 w-3.5 text-neutral-300" />
             Calendar (.ics)
           </a>
         </div>
-        <div className="flex items-start gap-2 rounded-md border border-slate-800 bg-slate-950/70 px-2.5 py-2 text-[11px] text-slate-400">
+        <div className="flex items-start gap-2 rounded-md border border-neutral-800 bg-black px-2.5 py-2 text-[11px] text-neutral-400">
           <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
           <span>Manual outreach only. No auto-emails or scraping.</span>
         </div>
         <button
           type="button"
           onClick={handleSignOut}
-          className="flex w-full items-center justify-center gap-1.5 rounded-md border border-slate-700 bg-slate-800/70 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white"
+          className="flex w-full items-center justify-center gap-1.5 rounded-md border border-neutral-800 bg-neutral-900 px-2.5 py-1.5 text-xs font-medium text-neutral-300 hover:bg-neutral-800 hover:text-white"
         >
           <LogOut className="h-3.5 w-3.5" />
           Lock / Sign Out
@@ -202,19 +202,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div className="min-h-screen bg-black text-neutral-100">
       {/* Mobile Header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-800 bg-slate-900 px-4 py-2.5 lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-neutral-800 bg-neutral-950 px-4 py-2.5 lg:hidden">
         <div className="flex items-center gap-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded bg-indigo-600 text-xs font-bold text-white">
+          <div className="flex h-6 w-6 items-center justify-center rounded bg-white text-xs font-bold text-black">
             IC
           </div>
-          <span className="text-sm font-semibold text-slate-100">Internship CRM</span>
+          <span className="text-sm font-semibold text-white">Internship CRM</span>
         </div>
         <button
           type="button"
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="rounded-md p-1.5 text-slate-300 hover:bg-slate-800"
+          className="rounded-md p-1.5 text-neutral-300 hover:bg-neutral-800"
           aria-label="Toggle navigation"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -225,10 +225,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {mobileOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/70"
+            className="fixed inset-0 bg-black/80"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-50 w-64 border-r border-slate-800 bg-slate-900 p-4 shadow-2xl">
+          <aside className="relative z-50 w-64 border-r border-neutral-800 bg-neutral-950 p-4 shadow-2xl">
             <Suspense fallback={null}>
               <SidebarContent onNavigate={() => setMobileOpen(false)} />
             </Suspense>
@@ -238,7 +238,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex">
         {/* Desktop Sidebar */}
-        <aside className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-60 lg:flex-col lg:border-r lg:border-slate-800 lg:bg-slate-900 lg:p-3">
+        <aside className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-60 lg:flex-col lg:border-r lg:border-neutral-800 lg:bg-neutral-950 lg:p-3">
           <Suspense fallback={null}>
             <SidebarContent />
           </Suspense>

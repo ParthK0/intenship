@@ -80,17 +80,17 @@ export function AddCompanyModal({
   }
 
   const inputClass =
-    'mt-1 w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none';
+    'mt-1 w-full rounded-md border border-neutral-800 bg-black px-3 py-1.5 text-sm text-neutral-100 placeholder:text-neutral-600 focus:border-neutral-500 focus:outline-none';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-      <div className="w-full max-w-xl rounded-lg border border-slate-800 bg-slate-900 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
-          <h2 className="text-base font-semibold text-slate-100">Add Company</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
+      <div className="w-full max-w-xl rounded-lg border border-neutral-800 bg-neutral-950 shadow-2xl">
+        <div className="flex items-center justify-between border-b border-neutral-800 px-5 py-3.5">
+          <h2 className="text-base font-semibold text-white">Add Company</h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+            className="rounded p-1 text-neutral-400 hover:bg-neutral-800 hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
@@ -98,14 +98,14 @@ export function AddCompanyModal({
 
         <form onSubmit={handleSubmit} className="space-y-4 p-5">
           {error && (
-            <div className="rounded-md border border-rose-800 bg-rose-950/70 px-3 py-2 text-xs text-rose-300">
+            <div className="rounded-md border border-rose-800 bg-rose-950/60 px-3 py-2 text-xs text-rose-300">
               {error}
             </div>
           )}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-slate-300">
+              <label className="block text-xs font-medium text-neutral-300">
                 Company Name *
               </label>
               <input
@@ -118,7 +118,7 @@ export function AddCompanyModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300">
+              <label className="block text-xs font-medium text-neutral-300">
                 Official Website URL
               </label>
               <input
@@ -130,7 +130,7 @@ export function AddCompanyModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300">
+              <label className="block text-xs font-medium text-neutral-300">
                 Careers URL
               </label>
               <input
@@ -142,7 +142,7 @@ export function AddCompanyModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300">Country</label>
+              <label className="block text-xs font-medium text-neutral-300">Country</label>
               <input
                 value={country}
                 onChange={(e) => setCountry(e.target.value)}
@@ -152,7 +152,7 @@ export function AddCompanyModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300">City / Region</label>
+              <label className="block text-xs font-medium text-neutral-300">City / Region</label>
               <input
                 value={cityOrRegion}
                 onChange={(e) => setCityOrRegion(e.target.value)}
@@ -162,7 +162,7 @@ export function AddCompanyModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300">
+              <label className="block text-xs font-medium text-neutral-300">
                 Employee Band
               </label>
               <select
@@ -180,7 +180,7 @@ export function AddCompanyModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300">
+              <label className="block text-xs font-medium text-neutral-300">
                 Category Code (blank = auto-infer)
               </label>
               <select
@@ -198,7 +198,7 @@ export function AddCompanyModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300">Industry</label>
+              <label className="block text-xs font-medium text-neutral-300">Industry</label>
               <input
                 value={industry}
                 onChange={(e) => setIndustry(e.target.value)}
@@ -208,7 +208,7 @@ export function AddCompanyModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300">Priority</label>
+              <label className="block text-xs font-medium text-neutral-300">Priority</label>
               <select
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
@@ -223,7 +223,7 @@ export function AddCompanyModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300">
+              <label className="block text-xs font-medium text-neutral-300">
                 Internship Status
               </label>
               <select
@@ -240,7 +240,7 @@ export function AddCompanyModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300">
+              <label className="block text-xs font-medium text-neutral-300">
                 India Applicant Eligibility
               </label>
               <select
@@ -257,7 +257,7 @@ export function AddCompanyModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300">
+              <label className="block text-xs font-medium text-neutral-300">
                 Internship Role Title
               </label>
               <input
@@ -269,7 +269,7 @@ export function AddCompanyModal({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300">Job URL</label>
+              <label className="block text-xs font-medium text-neutral-300">Job URL</label>
               <input
                 value={jobUrl}
                 onChange={(e) => setJobUrl(e.target.value)}
@@ -279,7 +279,7 @@ export function AddCompanyModal({
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-medium text-slate-300">
+              <label className="block text-xs font-medium text-neutral-300">
                 Research Notes
               </label>
               <textarea
@@ -291,18 +291,18 @@ export function AddCompanyModal({
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 border-t border-slate-800 pt-3">
+          <div className="flex items-center justify-end gap-2 border-t border-neutral-800 pt-3">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm font-medium text-slate-200 hover:bg-slate-700"
+              className="rounded-md border border-neutral-800 bg-neutral-900 px-3 py-1.5 text-sm font-medium text-neutral-200 hover:bg-neutral-800"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-md bg-indigo-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
+              className="rounded-md bg-white px-4 py-1.5 text-sm font-semibold text-black hover:bg-neutral-200 disabled:opacity-50"
             >
               {saving ? 'Saving...' : 'Create Company'}
             </button>

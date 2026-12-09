@@ -229,7 +229,7 @@ function CompaniesContent() {
 
   const activeCatMeta = CATEGORY_DEFINITIONS.find((c) => c.code === category);
   const filterSelectClass =
-    'rounded-md border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-100 focus:border-indigo-400 focus:outline-none';
+    'rounded-md border border-neutral-800 bg-black px-2 py-1.5 text-xs text-white focus:border-neutral-500 focus:outline-none';
   const selectedParam = Array.from(selectedIds).join(',');
 
   return (
@@ -237,10 +237,10 @@ function CompaniesContent() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-100">
+          <h1 className="text-xl font-semibold text-white">
             {activeCatMeta ? `${activeCatMeta.code} — ${activeCatMeta.name}` : 'Company Database'}
           </h1>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-neutral-400">
             {activeCatMeta
               ? `${activeCatMeta.geography} · Band: ${activeCatMeta.typicalEmployeeBand} · ${activeCatMeta.notes}`
               : 'Search, filter, sort, bulk-edit, or click any row to open details and Claude tailoring brief.'}
@@ -250,14 +250,14 @@ function CompaniesContent() {
           <button
             type="button"
             onClick={() => setAddOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-md border border-neutral-800 bg-neutral-950 px-3 py-1.5 text-xs font-medium text-neutral-200 hover:bg-neutral-900"
           >
             <Plus className="h-3.5 w-3.5" />
             Add Company
           </button>
           <Link
             href="/import"
-            className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500"
+            className="inline-flex items-center gap-1.5 rounded-md bg-white text-black font-semibold px-3 py-1.5 text-xs font-medium hover:bg-neutral-200"
           >
             <Upload className="h-3.5 w-3.5" />
             Import .xlsx
@@ -266,14 +266,14 @@ function CompaniesContent() {
       </div>
 
       {/* Category Filter Tabs */}
-      <div className="flex flex-wrap gap-1.5 border-b border-slate-800 pb-3">
+      <div className="flex flex-wrap gap-1.5 border-b border-neutral-800 pb-3">
         <button
           type="button"
           onClick={() => selectCategory('ALL')}
           className={`rounded-md px-2.5 py-1 text-xs font-medium ${
             category === 'ALL'
-              ? 'bg-indigo-600 text-white'
-              : 'border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'
+              ? 'bg-white text-black font-semibold'
+              : 'border border-neutral-800 bg-neutral-950 text-neutral-300 hover:bg-neutral-900'
           }`}
         >
           All Categories
@@ -288,10 +288,10 @@ function CompaniesContent() {
               onClick={() => selectCategory(cat.code)}
               className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
                 active
-                  ? 'bg-indigo-600 text-white'
+                  ? 'bg-white text-black font-semibold'
                   : isReview
                   ? 'border border-amber-800/80 bg-amber-950/60 text-amber-300 hover:bg-amber-950'
-                  : 'border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'
+                  : 'border border-neutral-800 bg-neutral-950 text-neutral-300 hover:bg-neutral-900'
               }`}
             >
               {isReview && <AlertTriangle className="h-3 w-3" />}
@@ -302,15 +302,15 @@ function CompaniesContent() {
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="rounded-lg border border-slate-800 bg-slate-900 p-3">
+      <div className="rounded-lg border border-neutral-800 bg-neutral-950 p-3">
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8">
           <div className="relative lg:col-span-2">
-            <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-slate-500" />
+            <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-neutral-500" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search company, role, tech, notes..."
-              className="w-full rounded-md border border-slate-700 bg-slate-950 py-1.5 pl-8 pr-3 text-xs text-slate-100 placeholder:text-slate-500 focus:border-indigo-400 focus:outline-none"
+              className="w-full rounded-md border border-neutral-800 bg-black py-1.5 pl-8 pr-3 text-xs text-white placeholder:text-neutral-500 focus:border-neutral-500 focus:outline-none"
             />
           </div>
 
@@ -394,7 +394,7 @@ function CompaniesContent() {
         </div>
 
         {(search || country || employeeBand || industry || internshipStatus || priority || outreachStatus || followUpQueue) && (
-          <div className="mt-2 flex items-center justify-between text-xs text-slate-400">
+          <div className="mt-2 flex items-center justify-between text-xs text-neutral-400">
             <span className="flex items-center gap-1">
               <Filter className="h-3 w-3" />
               Showing {companies.length} filtered record(s)
@@ -411,7 +411,7 @@ function CompaniesContent() {
                 setOutreachStatus('');
                 setFollowUpQueue('');
               }}
-              className="font-medium text-indigo-400 hover:underline"
+              className="font-medium text-neutral-300 hover:underline"
             >
               Clear filters
             </button>
@@ -421,15 +421,15 @@ function CompaniesContent() {
 
       {/* Bulk Action Toolbar */}
       {selectedIds.size > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-800/80 bg-indigo-950/50 px-3.5 py-2.5 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-neutral-700 bg-neutral-900 px-3.5 py-2.5 text-xs">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold text-indigo-200">
+            <span className="font-semibold text-white">
               {selectedIds.size} selected
             </span>
             <select
               value={bulkCategory}
               onChange={(e) => setBulkCategory(e.target.value)}
-              className="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-slate-100"
+              className="rounded border border-neutral-800 bg-neutral-950 px-2 py-1 text-white"
             >
               <option value="">Set Category...</option>
               {DROPDOWNS.Category_Code.map((c) => (
@@ -439,7 +439,7 @@ function CompaniesContent() {
             <select
               value={bulkPriority}
               onChange={(e) => setBulkPriority(e.target.value)}
-              className="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-slate-100"
+              className="rounded border border-neutral-800 bg-neutral-950 px-2 py-1 text-white"
             >
               <option value="">Set Priority...</option>
               {DROPDOWNS.Priority.map((p) => (
@@ -449,7 +449,7 @@ function CompaniesContent() {
             <select
               value={bulkOutreach}
               onChange={(e) => setBulkOutreach(e.target.value)}
-              className="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-slate-100"
+              className="rounded border border-neutral-800 bg-neutral-950 px-2 py-1 text-white"
             >
               <option value="">Set Outreach...</option>
               {DROPDOWNS.Outreach_Status.map((s) => (
@@ -460,7 +460,7 @@ function CompaniesContent() {
               type="button"
               disabled={bulkBusy || (!bulkCategory && !bulkPriority && !bulkOutreach)}
               onClick={handleBulkApply}
-              className="rounded bg-indigo-600 px-3 py-1 font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
+              className="rounded bg-white text-black font-semibold px-3 py-1 font-medium hover:bg-neutral-200 disabled:opacity-50"
             >
               Apply
             </button>
@@ -468,7 +468,7 @@ function CompaniesContent() {
               type="button"
               disabled={bulkBusy}
               onClick={handleBulkCheckLinks}
-              className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-slate-200 hover:bg-slate-700"
+              className="inline-flex items-center gap-1 rounded border border-neutral-800 bg-neutral-900 px-2.5 py-1 text-neutral-200 hover:bg-neutral-800"
             >
               <Link2 className="h-3 w-3" />
               Check Links
@@ -477,14 +477,14 @@ function CompaniesContent() {
           <div className="flex items-center gap-2">
             <a
               href={`/api/export?format=xlsx&ids=${encodeURIComponent(selectedParam)}`}
-              className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-slate-200 hover:bg-slate-700"
+              className="inline-flex items-center gap-1 rounded border border-neutral-800 bg-neutral-900 px-2.5 py-1 text-neutral-200 hover:bg-neutral-800"
             >
               <Download className="h-3 w-3" />
               Export .xlsx
             </a>
             <a
               href={`/api/export?format=csv&ids=${encodeURIComponent(selectedParam)}`}
-              className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-slate-200 hover:bg-slate-700"
+              className="inline-flex items-center gap-1 rounded border border-neutral-800 bg-neutral-900 px-2.5 py-1 text-neutral-200 hover:bg-neutral-800"
             >
               <Download className="h-3 w-3" />
               Export .csv
@@ -492,7 +492,7 @@ function CompaniesContent() {
             <button
               type="button"
               onClick={() => setSelectedIds(new Set())}
-              className="text-slate-400 hover:text-slate-200"
+              className="text-neutral-400 hover:text-neutral-200"
             >
               Clear
             </button>
@@ -507,10 +507,10 @@ function CompaniesContent() {
       )}
 
       {/* Data Table */}
-      <div className="overflow-hidden rounded-lg border border-slate-800 bg-slate-900">
+      <div className="overflow-hidden rounded-lg border border-neutral-800 bg-neutral-950">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-800 bg-slate-950/70 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <thead className="border-b border-neutral-800 bg-black text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
               <tr>
                 <th className="px-3 py-2.5">
                   <input
@@ -541,7 +541,7 @@ function CompaniesContent() {
                       <button
                         type="button"
                         onClick={() => toggleSort(col.key)}
-                        className="inline-flex items-center gap-1 hover:text-slate-100"
+                        className="inline-flex items-center gap-1 hover:text-white"
                       >
                         {col.label}
                         <ArrowUpDown className="h-3 w-3 opacity-60" />
@@ -551,16 +551,16 @@ function CompaniesContent() {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800">
+            <tbody className="divide-y divide-neutral-800">
               {loading ? (
                 <tr>
-                  <td colSpan={13} className="px-4 py-12 text-center text-slate-400">
+                  <td colSpan={13} className="px-4 py-12 text-center text-neutral-400">
                     Loading companies...
                   </td>
                 </tr>
               ) : companies.length === 0 ? (
                 <tr>
-                  <td colSpan={13} className="px-4 py-12 text-center text-slate-500">
+                  <td colSpan={13} className="px-4 py-12 text-center text-neutral-500">
                     No companies match the current filter. Try importing an Excel batch or clearing filters.
                   </td>
                 </tr>
@@ -579,7 +579,7 @@ function CompaniesContent() {
                     <tr
                       key={c.id}
                       onClick={() => setSelectedId(c.id)}
-                      className="cursor-pointer transition-colors hover:bg-slate-800/60"
+                      className="cursor-pointer transition-colors hover:bg-neutral-900"
                     >
                       <td
                         className="px-3 py-2.5"
@@ -592,32 +592,32 @@ function CompaniesContent() {
                           aria-label={`Select ${c.companyName}`}
                         />
                       </td>
-                      <td className="px-3 py-2.5 font-medium text-slate-100">
+                      <td className="px-3 py-2.5 font-medium text-white">
                         <div className="max-w-[180px] truncate">{c.companyName}</div>
-                        <div className="font-mono text-[10px] text-slate-500">
+                        <div className="font-mono text-[10px] text-neutral-500">
                           {c.recordId}
                         </div>
                       </td>
                       <td className="whitespace-nowrap px-3 py-2.5">
                         <CategoryBadge code={c.categoryCode} />
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-slate-300">
+                      <td className="whitespace-nowrap px-3 py-2.5 text-neutral-300">
                         {c.country || '—'}
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2.5 text-slate-300">
+                      <td className="whitespace-nowrap px-3 py-2.5 text-neutral-300">
                         {c.employeeBand || '—'}
                       </td>
-                      <td className="px-3 py-2.5 text-slate-400">
+                      <td className="px-3 py-2.5 text-neutral-400">
                         <div className="max-w-[140px] truncate">{c.industry || '—'}</div>
                       </td>
                       <td className="whitespace-nowrap px-3 py-2.5">
                         <InternshipStatusBadge status={c.internshipStatus} />
                       </td>
-                      <td className="px-3 py-2.5 text-slate-300">
+                      <td className="px-3 py-2.5 text-neutral-300">
                         <div className="flex items-center gap-1.5 max-w-[180px]">
                           <span className="truncate">{c.internshipRoleTitle || '—'}</span>
                           {extraRoles > 1 && (
-                            <span className="shrink-0 rounded border border-indigo-800 bg-indigo-950/70 px-1 py-0.5 text-[10px] text-indigo-300">
+                            <span className="shrink-0 rounded border border-neutral-700 bg-neutral-900 px-1 py-0.5 text-[10px] text-neutral-200">
                               {extraRoles} roles
                             </span>
                           )}
@@ -635,16 +635,16 @@ function CompaniesContent() {
                           <LinkDot entry={lh.websiteUrl} />
                         </span>
                       </td>
-                      <td className="px-3 py-2.5 text-slate-300">
+                      <td className="px-3 py-2.5 text-neutral-300">
                         {c.contactName ? (
                           <div>
-                            <div className="font-medium text-slate-100">{c.contactName}</div>
-                            <div className="text-[11px] text-slate-400">
+                            <div className="font-medium text-white">{c.contactName}</div>
+                            <div className="text-[11px] text-neutral-400">
                               {c.contactTitle || c.recommendedContactRole || ''}
                             </div>
                           </div>
                         ) : (
-                          <div className="text-[11px] text-slate-400">
+                          <div className="text-[11px] text-neutral-400">
                             {c.recommendedContactRole
                               ? `Role: ${c.recommendedContactRole}`
                               : 'Not researched'}
@@ -660,7 +660,7 @@ function CompaniesContent() {
                           onChange={(e) =>
                             handleInlinePatch(c.id, { outreachStatus: e.target.value })
                           }
-                          className="rounded border border-slate-700 bg-slate-950 px-1.5 py-0.5 text-[11px] text-slate-200 focus:border-indigo-400 focus:outline-none"
+                          className="rounded border border-neutral-800 bg-black px-1.5 py-0.5 text-[11px] text-neutral-200 focus:border-neutral-500 focus:outline-none"
                         >
                           {DROPDOWNS.Outreach_Status.map((s) => (
                             <option key={s} value={s}>{s}</option>
@@ -676,7 +676,7 @@ function CompaniesContent() {
                           onChange={(e) =>
                             handleInlinePatch(c.id, { priority: e.target.value })
                           }
-                          className="rounded border border-slate-700 bg-slate-950 px-1.5 py-0.5 text-[11px] text-slate-200 focus:border-indigo-400 focus:outline-none"
+                          className="rounded border border-neutral-800 bg-black px-1.5 py-0.5 text-[11px] text-neutral-200 focus:border-neutral-500 focus:outline-none"
                         >
                           {DROPDOWNS.Priority.map((p) => (
                             <option key={p} value={p}>{p}</option>
@@ -697,7 +697,7 @@ function CompaniesContent() {
                             Today ({fu.nextFollowUpDate})
                           </span>
                         ) : (
-                          <span className="text-slate-400">
+                          <span className="text-neutral-400">
                             {fu?.nextFollowUpDate || fu?.followUpStatus || '—'}
                           </span>
                         )}
@@ -727,7 +727,7 @@ function CompaniesContent() {
 
 export default function CompaniesPage() {
   return (
-    <Suspense fallback={<div className="p-6 text-sm text-slate-400">Loading...</div>}>
+    <Suspense fallback={<div className="p-6 text-sm text-neutral-400">Loading...</div>}>
       <CompaniesContent />
     </Suspense>
   );

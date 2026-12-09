@@ -8,8 +8,8 @@ export function CategoryBadge({ code }: { code: string }) {
     <span
       className={`inline-flex items-center rounded px-2 py-0.5 font-mono text-[11px] font-medium border ${
         isReview
-          ? 'bg-amber-950/70 text-amber-300 border-amber-800/80'
-          : 'bg-slate-800 text-slate-200 border-slate-700'
+          ? 'bg-amber-950/60 text-amber-300 border-amber-800/70'
+          : 'bg-neutral-900 text-neutral-200 border-neutral-800'
       }`}
     >
       {code}
@@ -19,17 +19,18 @@ export function CategoryBadge({ code }: { code: string }) {
 
 export function InternshipStatusBadge({ status }: { status: string }) {
   const s = status || 'Not checked';
-  const color =
+  const dotColor =
     s === 'Open'
-      ? 'bg-emerald-950/70 text-emerald-300 border-emerald-800/80'
+      ? 'bg-emerald-400'
       : s === 'No internship opening found'
-      ? 'bg-sky-950/70 text-sky-300 border-sky-800/80'
+      ? 'bg-sky-400'
       : s === 'Unclear / needs verification'
-      ? 'bg-amber-950/70 text-amber-300 border-amber-800/80'
-      : 'bg-slate-800 text-slate-300 border-slate-700';
+      ? 'bg-amber-400'
+      : 'bg-neutral-500';
 
   return (
-    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${color}`}>
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-800 bg-neutral-950 px-2.5 py-0.5 text-xs font-medium text-neutral-200">
+      <span className={`h-1.5 w-1.5 rounded-full ${dotColor}`} />
       {s}
     </span>
   );
@@ -37,19 +38,20 @@ export function InternshipStatusBadge({ status }: { status: string }) {
 
 export function OutreachStatusBadge({ status }: { status: string }) {
   const s = status || 'Not contacted';
-  const color =
+  const dotColor =
     s === 'Replied'
-      ? 'bg-emerald-950/70 text-emerald-300 border-emerald-800/80'
+      ? 'bg-emerald-400'
       : s === 'Email sent' || s === 'LinkedIn message sent'
-      ? 'bg-indigo-950/70 text-indigo-300 border-indigo-800/80'
+      ? 'bg-sky-400'
       : s === 'Ready to contact'
-      ? 'bg-amber-950/70 text-amber-300 border-amber-800/80'
+      ? 'bg-amber-400'
       : s === 'Move on' || s === 'Closed'
-      ? 'bg-slate-800/70 text-slate-400 border-slate-700'
-      : 'bg-slate-800 text-slate-200 border-slate-700';
+      ? 'bg-neutral-600'
+      : 'bg-neutral-400';
 
   return (
-    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${color}`}>
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-800 bg-neutral-950 px-2.5 py-0.5 text-xs font-medium text-neutral-200">
+      <span className={`h-1.5 w-1.5 rounded-full ${dotColor}`} />
       {s}
     </span>
   );
@@ -59,10 +61,10 @@ export function PriorityBadge({ priority }: { priority: string }) {
   const p = priority || 'Medium';
   const color =
     p === 'High'
-      ? 'bg-rose-950/70 text-rose-300 border-rose-800/80'
+      ? 'text-rose-400 border-rose-900/80 bg-rose-950/40'
       : p === 'Medium'
-      ? 'bg-amber-950/70 text-amber-300 border-amber-800/80'
-      : 'bg-slate-800 text-slate-300 border-slate-700';
+      ? 'text-amber-300 border-amber-900/80 bg-amber-950/40'
+      : 'text-neutral-400 border-neutral-800 bg-neutral-950';
 
   return (
     <span className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[11px] font-medium ${color}`}>
@@ -80,7 +82,7 @@ export function SafeExternalLink({
   label?: string;
   className?: string;
 }) {
-  if (!url) return <span className="text-slate-500">—</span>;
+  if (!url) return <span className="text-neutral-600">—</span>;
   const trimmed = url.trim();
   const isSafe = trimmed.startsWith('http://') || trimmed.startsWith('https://');
   if (!isSafe) {
@@ -100,11 +102,11 @@ export function SafeExternalLink({
       target="_blank"
       rel="noopener noreferrer"
       onClick={(e) => e.stopPropagation()}
-      className={`inline-flex items-center gap-1 text-indigo-400 hover:text-indigo-300 hover:underline ${className}`}
+      className={`inline-flex items-center gap-1 text-neutral-200 hover:text-white hover:underline ${className}`}
       title={trimmed}
     >
       <span className="truncate max-w-[200px]">{display}</span>
-      <ExternalLink className="h-3 w-3 shrink-0" />
+      <ExternalLink className="h-3 w-3 shrink-0 text-neutral-400" />
     </a>
   );
 }

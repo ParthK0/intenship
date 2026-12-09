@@ -169,22 +169,22 @@ function FollowUpsContent() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-100">Follow-Up Manager</h1>
-          <p className="text-sm text-slate-400">
+          <h1 className="text-xl font-semibold text-white">Follow-Up Manager</h1>
+          <p className="text-sm text-neutral-400">
             Manual outreach queues using your local timezone ({getLocalDateString()}). Default cadence: Follow-up 1 at +7 days, Follow-up 2 at +14 days; stops immediately on reply.
           </p>
         </div>
         <a
           href={`/api/export/ics?scope=followups&today=${getLocalDateString()}`}
-          className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+          className="inline-flex items-center gap-1.5 rounded-md border border-neutral-800 bg-neutral-950 px-3 py-1.5 text-xs font-medium text-neutral-200 hover:bg-neutral-900"
         >
-          <CalendarPlus className="h-3.5 w-3.5 text-indigo-400" />
+          <CalendarPlus className="h-3.5 w-3.5 text-neutral-300" />
           Export Follow-Ups (.ics)
         </a>
       </div>
 
       {/* Queue Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+      <div className="flex flex-wrap gap-2 border-b border-neutral-800 pb-3">
         {tabs.map((t) => {
           const Icon = t.icon;
           const active = tab === t.id;
@@ -195,15 +195,15 @@ function FollowUpsContent() {
               onClick={() => setTab(t.id)}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
                 active
-                  ? 'bg-indigo-600 text-white'
-                  : 'border border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800'
+                  ? 'bg-white text-black font-semibold'
+                  : 'border border-neutral-800 bg-neutral-950 text-neutral-300 hover:bg-neutral-900'
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
               {t.label}
               <span
                 className={`ml-1 rounded-full px-1.5 py-0.5 text-[10px] ${
-                  active ? 'bg-white/20 text-white' : 'bg-slate-800 text-slate-300'
+                  active ? 'bg-white/20 text-white' : 'bg-neutral-900 text-neutral-300'
                 }`}
               >
                 {counts[t.id]}
@@ -215,11 +215,11 @@ function FollowUpsContent() {
 
       {/* Queue List */}
       {loading ? (
-        <div className="rounded-lg border border-slate-800 bg-slate-900 p-10 text-center text-sm text-slate-400">
+        <div className="rounded-lg border border-neutral-800 bg-neutral-950 p-10 text-center text-sm text-neutral-400">
           Loading follow-up queues...
         </div>
       ) : companies.length === 0 ? (
-        <div className="rounded-lg border border-slate-800 bg-slate-900 p-10 text-center text-sm text-slate-500">
+        <div className="rounded-lg border border-neutral-800 bg-neutral-950 p-10 text-center text-sm text-neutral-500">
           No companies in this queue right now.
         </div>
       ) : (
@@ -230,35 +230,35 @@ function FollowUpsContent() {
             return (
               <div
                 key={c.id}
-                className="flex flex-col justify-between gap-3 rounded-lg border border-slate-800 bg-slate-900 p-4 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-3 rounded-lg border border-neutral-800 bg-neutral-950 p-4 sm:flex-row sm:items-center"
               >
                 <div
                   onClick={() => setSelectedId(c.id)}
                   className="cursor-pointer space-y-1"
                 >
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold text-slate-100 hover:underline">
+                    <span className="text-sm font-semibold text-white hover:underline">
                       {c.companyName}
                     </span>
                     <CategoryBadge code={c.categoryCode} />
                     <PriorityBadge priority={c.priority} />
                     <OutreachStatusBadge status={c.outreachStatus} />
                   </div>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-neutral-400">
                     <span>
-                      First contact: <strong className="text-slate-200">{c.firstContactDate || '—'}</strong>
+                      First contact: <strong className="text-neutral-200">{c.firstContactDate || '—'}</strong>
                     </span>
                     <span>
-                      FU1: <strong className="text-slate-200">{c.followUp1Due || '—'}</strong> ({fu.followUp1Status})
+                      FU1: <strong className="text-neutral-200">{c.followUp1Due || '—'}</strong> ({fu.followUp1Status})
                     </span>
                     <span>
-                      FU2: <strong className="text-slate-200">{c.followUp2Due || '—'}</strong> ({fu.followUp2Status})
+                      FU2: <strong className="text-neutral-200">{c.followUp2Due || '—'}</strong> ({fu.followUp2Status})
                     </span>
                     <span>
-                      State: <strong className="text-slate-200">{fu.followUpStatus}</strong>
+                      State: <strong className="text-neutral-200">{fu.followUpStatus}</strong>
                     </span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-400">
                     <span>
                       Contact: {c.contactName || c.recommendedContactRole || 'See guidance'}
                     </span>
@@ -295,7 +295,7 @@ function FollowUpsContent() {
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleQuickAction(c, 'fu1')}
-                        className="inline-flex items-center gap-1 rounded border border-indigo-800 bg-indigo-950/70 px-2.5 py-1.5 text-xs font-medium text-indigo-300 hover:bg-indigo-900/70"
+                        className="inline-flex items-center gap-1 rounded border border-neutral-700 bg-neutral-900 px-2.5 py-1.5 text-xs font-medium text-neutral-200 hover:bg-neutral-800"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         Log FU1 Sent
@@ -308,7 +308,7 @@ function FollowUpsContent() {
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleQuickAction(c, 'fu2')}
-                        className="inline-flex items-center gap-1 rounded border border-indigo-800 bg-indigo-950/70 px-2.5 py-1.5 text-xs font-medium text-indigo-300 hover:bg-indigo-900/70"
+                        className="inline-flex items-center gap-1 rounded border border-neutral-700 bg-neutral-900 px-2.5 py-1.5 text-xs font-medium text-neutral-200 hover:bg-neutral-800"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         Log FU2 Sent
@@ -329,7 +329,7 @@ function FollowUpsContent() {
                   <button
                     type="button"
                     onClick={() => setSelectedId(c.id)}
-                    className="rounded border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700"
+                    className="rounded border border-neutral-800 bg-neutral-900 px-2.5 py-1.5 text-xs font-medium text-neutral-200 hover:bg-neutral-800"
                   >
                     Open Details
                   </button>
@@ -351,7 +351,7 @@ function FollowUpsContent() {
 
 export default function FollowUpsPage() {
   return (
-    <Suspense fallback={<div className="p-6 text-sm text-slate-400">Loading...</div>}>
+    <Suspense fallback={<div className="p-6 text-sm text-neutral-400">Loading...</div>}>
       <FollowUpsContent />
     </Suspense>
   );

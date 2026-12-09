@@ -212,36 +212,36 @@ export default function ImportPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-100">Excel Workbook Importer</h1>
-          <p className="text-sm text-slate-400">
-            Upload your ChatGPT <code className="font-mono text-xs text-slate-300">.xlsx</code> batch. Preview validation, categorisation, and duplicate matches before writing to the database.
+          <h1 className="text-xl font-semibold text-white">Excel Workbook Importer</h1>
+          <p className="text-sm text-neutral-400">
+            Upload your ChatGPT <code className="font-mono text-xs text-neutral-300">.xlsx</code> batch. Preview validation, categorisation, and duplicate matches before writing to the database.
           </p>
         </div>
         <a
           href="/api/template"
-          className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+          className="inline-flex items-center gap-1.5 rounded-md border border-neutral-800 bg-neutral-950 px-3 py-1.5 text-xs font-medium text-neutral-200 hover:bg-neutral-900"
         >
-          <Download className="h-3.5 w-3.5 text-indigo-400" />
+          <Download className="h-3.5 w-3.5 text-neutral-300" />
           Download Blank Template (.xlsx)
         </a>
       </div>
 
       {/* Daily Research Quota & ChatGPT Prompt Helper */}
       {quotaData && (
-        <section className="rounded-lg border border-slate-800 bg-slate-900 p-4 space-y-3">
+        <section className="rounded-lg border border-neutral-800 bg-neutral-950 p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-sm font-semibold text-slate-100">
+              <h2 className="text-sm font-semibold text-white">
                 Daily ChatGPT Research Quota ({quotaData.totalAddedToday}/{quotaData.totalTargetToday} added on {quotaData.date})
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-neutral-400">
                 Tracks up to 5 new companies per category added today and builds an exact prompt for ChatGPT.
               </p>
             </div>
             <button
               type="button"
               onClick={handleCopyChatGptPrompt}
-              className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500"
+              className="inline-flex items-center gap-1.5 rounded-md bg-white text-black font-semibold px-3 py-1.5 text-xs font-medium hover:bg-neutral-200"
             >
               {copiedPrompt ? <Check className="h-3.5 w-3.5" /> : <Sparkles className="h-3.5 w-3.5" />}
               {copiedPrompt ? 'Copied ChatGPT Prompt' : 'Copy ChatGPT Research Prompt'}
@@ -258,11 +258,11 @@ export default function ImportPage() {
                   className={`rounded-md border p-2.5 text-xs ${
                     done
                       ? 'border-emerald-800/80 bg-emerald-950/40'
-                      : 'border-slate-800 bg-slate-950/60'
+                      : 'border-neutral-800 bg-black'
                   }`}
                 >
-                  <div className="font-mono text-[11px] text-slate-400">{q.code}</div>
-                  <div className="mt-1 text-base font-semibold text-slate-100">
+                  <div className="font-mono text-[11px] text-neutral-400">{q.code}</div>
+                  <div className="mt-1 text-base font-semibold text-white">
                     {q.countToday}/{q.target}
                   </div>
                 </div>
@@ -275,9 +275,9 @@ export default function ImportPage() {
               value={targetRolesInput}
               onChange={(e) => setTargetRolesInput(e.target.value)}
               placeholder="Target roles for ChatGPT prompt..."
-              className="flex-1 rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100 placeholder:text-slate-500"
+              className="flex-1 rounded border border-neutral-800 bg-black px-2.5 py-1.5 text-xs text-white placeholder:text-neutral-500"
             />
-            <label className="flex items-center gap-2 text-xs text-slate-300">
+            <label className="flex items-center gap-2 text-xs text-neutral-300">
               <input
                 type="checkbox"
                 checked={includeExclusions}
@@ -290,15 +290,15 @@ export default function ImportPage() {
       )}
 
       {/* Step 1: Upload */}
-      <section className="rounded-lg border border-slate-800 bg-slate-900 p-5">
+      <section className="rounded-lg border border-neutral-800 bg-neutral-950 p-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <label className="flex flex-1 cursor-pointer items-center gap-3 rounded-lg border-2 border-dashed border-slate-700 bg-slate-950/60 px-5 py-4 hover:border-slate-500 hover:bg-slate-800/40">
-            <Upload className="h-5 w-5 shrink-0 text-slate-400" />
+          <label className="flex flex-1 cursor-pointer items-center gap-3 rounded-lg border-2 border-dashed border-neutral-800 bg-black px-5 py-4 hover:border-neutral-600 hover:bg-neutral-900">
+            <Upload className="h-5 w-5 shrink-0 text-neutral-400" />
             <div>
-              <div className="text-sm font-medium text-slate-100">
+              <div className="text-sm font-medium text-white">
                 {file ? file.name : 'Choose .xlsx workbook to preview'}
               </div>
-              <div className="text-xs text-slate-400">
+              <div className="text-xs text-neutral-400">
                 Supports Companies_Import and Follow_Up_Log sheets; blank template rows are ignored automatically.
               </div>
             </div>
@@ -313,7 +313,7 @@ export default function ImportPage() {
           {preview && (
             <div className="grid grid-cols-1 gap-2 sm:w-80">
               <div>
-                <label className="block text-[11px] font-medium text-slate-400">
+                <label className="block text-[11px] font-medium text-neutral-400">
                   Companies Sheet
                 </label>
                 <select
@@ -323,7 +323,7 @@ export default function ImportPage() {
                     setCompaniesSheet(next);
                     if (file) runPreview(file, next, activitiesSheet);
                   }}
-                  className="mt-0.5 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100"
+                  className="mt-0.5 w-full rounded border border-neutral-800 bg-black px-2.5 py-1.5 text-xs text-white"
                 >
                   <option value="">(None)</option>
                   {preview.sheetNames.map((s) => (
@@ -334,7 +334,7 @@ export default function ImportPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-medium text-slate-400">
+                <label className="block text-[11px] font-medium text-neutral-400">
                   Follow-Up Log Sheet
                 </label>
                 <select
@@ -344,7 +344,7 @@ export default function ImportPage() {
                     setActivitiesSheet(next);
                     if (file) runPreview(file, companiesSheet, next);
                   }}
-                  className="mt-0.5 w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-100"
+                  className="mt-0.5 w-full rounded border border-neutral-800 bg-black px-2.5 py-1.5 text-xs text-white"
                 >
                   <option value="">(None)</option>
                   {preview.sheetNames.map((s) => (
@@ -359,7 +359,7 @@ export default function ImportPage() {
         </div>
 
         {loadingPreview && (
-          <div className="mt-4 flex items-center gap-2 text-xs text-slate-300">
+          <div className="mt-4 flex items-center gap-2 text-xs text-neutral-300">
             <RefreshCw className="h-3.5 w-3.5 animate-spin" />
             Parsing and validating workbook...
           </div>
@@ -394,63 +394,63 @@ export default function ImportPage() {
       {preview && (
         <div className="space-y-5">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            <div className="rounded-lg border border-slate-800 bg-slate-900 p-3.5">
-              <div className="text-[11px] text-slate-400">Non-blank Rows</div>
-              <div className="mt-1 text-xl font-semibold text-slate-100">
+            <div className="rounded-lg border border-neutral-800 bg-neutral-950 p-3.5">
+              <div className="text-[11px] text-neutral-400">Non-blank Rows</div>
+              <div className="mt-1 text-xl font-semibold text-white">
                 {preview.totalCompanyRows}
               </div>
-              <div className="text-[11px] text-slate-500">
+              <div className="text-[11px] text-neutral-500">
                 {preview.blankRowsIgnored} blank ignored
               </div>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-slate-900 p-3.5">
-              <div className="text-[11px] text-slate-400">Valid New</div>
+            <div className="rounded-lg border border-neutral-800 bg-neutral-950 p-3.5">
+              <div className="text-[11px] text-neutral-400">Valid New</div>
               <div className="mt-1 text-xl font-semibold text-emerald-400">
                 {preview.validNewCompanies.length}
               </div>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-slate-900 p-3.5">
-              <div className="text-[11px] text-slate-400">Duplicates Found</div>
+            <div className="rounded-lg border border-neutral-800 bg-neutral-950 p-3.5">
+              <div className="text-[11px] text-neutral-400">Duplicates Found</div>
               <div className="mt-1 text-xl font-semibold text-amber-400">
                 {preview.duplicates.length}
               </div>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-slate-900 p-3.5">
-              <div className="text-[11px] text-slate-400">Invalid Rows</div>
+            <div className="rounded-lg border border-neutral-800 bg-neutral-950 p-3.5">
+              <div className="text-[11px] text-neutral-400">Invalid Rows</div>
               <div className="mt-1 text-xl font-semibold text-rose-400">
                 {preview.invalidRows.length}
               </div>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-slate-900 p-3.5">
-              <div className="text-[11px] text-slate-400">Activity Rows</div>
-              <div className="mt-1 text-xl font-semibold text-indigo-400">
+            <div className="rounded-lg border border-neutral-800 bg-neutral-950 p-3.5">
+              <div className="text-[11px] text-neutral-400">Activity Rows</div>
+              <div className="mt-1 text-xl font-semibold text-neutral-300">
                 {preview.validActivities.filter((a) => !a.isDuplicateActivity).length}
               </div>
-              <div className="text-[11px] text-slate-500">
+              <div className="text-[11px] text-neutral-500">
                 {preview.duplicateActivityCount} already logged
               </div>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-slate-900 p-3.5">
-              <div className="text-[11px] text-slate-400">Headers Matched</div>
-              <div className="mt-1 text-xl font-semibold text-slate-200">
+            <div className="rounded-lg border border-neutral-800 bg-neutral-950 p-3.5">
+              <div className="text-[11px] text-neutral-400">Headers Matched</div>
+              <div className="mt-1 text-xl font-semibold text-neutral-200">
                 {preview.detectedCompanyHeaders.length}/49
               </div>
             </div>
           </div>
 
           {/* Fields Preview */}
-          <div className="rounded-lg border border-slate-800 bg-slate-900 p-4 text-xs">
-            <div className="font-semibold text-slate-200">
+          <div className="rounded-lg border border-neutral-800 bg-neutral-950 p-4 text-xs">
+            <div className="font-semibold text-neutral-200">
               Fields populated in this batch ({preview.fieldsToImport.length})
             </div>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {preview.fieldsToImport.length === 0 ? (
-                <span className="text-slate-500">No populated company fields detected.</span>
+                <span className="text-neutral-500">No populated company fields detected.</span>
               ) : (
                 preview.fieldsToImport.map((f) => (
                   <span
                     key={f}
-                    className="rounded border border-slate-700 bg-slate-800 px-2 py-0.5 font-mono text-[11px] text-slate-300"
+                    className="rounded border border-neutral-800 bg-neutral-900 px-2 py-0.5 font-mono text-[11px] text-neutral-300"
                   >
                     {f}
                   </span>
@@ -461,7 +461,7 @@ export default function ImportPage() {
 
           {/* Invalid Rows & Downloadable Error Report */}
           {preview.invalidRows.length > 0 && (
-            <section className="rounded-lg border border-rose-800/80 bg-slate-900 p-4">
+            <section className="rounded-lg border border-rose-800/80 bg-neutral-950 p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-sm font-semibold text-rose-300">
                   <AlertCircle className="h-4 w-4" />
@@ -505,12 +505,12 @@ export default function ImportPage() {
 
           {/* Duplicates & Field-level Comparison */}
           {preview.duplicates.length > 0 && (
-            <section className="space-y-3 rounded-lg border border-amber-800/80 bg-slate-900 p-4">
+            <section className="space-y-3 rounded-lg border border-amber-800/80 bg-neutral-950 p-4">
               <div>
-                <h2 className="text-sm font-semibold text-slate-100">
+                <h2 className="text-sm font-semibold text-white">
                   Duplicate & Probable Match Review ({preview.duplicates.length})
                 </h2>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-neutral-400">
                   Manually edited values and existing outreach history are protected when choosing &ldquo;Update (preserve manual edits)&rdquo;.
                 </p>
               </div>
@@ -519,16 +519,16 @@ export default function ImportPage() {
                 {preview.duplicates.map((dup) => (
                   <div
                     key={dup.rowNumber}
-                    className="rounded-md border border-slate-800 bg-slate-950/50 p-3 text-xs"
+                    className="rounded-md border border-neutral-800 bg-black p-3 text-xs"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <span className="font-semibold text-slate-100">
+                        <span className="font-semibold text-white">
                           Row {dup.rowNumber}: {dup.incoming.companyName}
                         </span>{' '}
-                        <span className="text-slate-400">
+                        <span className="text-neutral-400">
                           → matches existing{' '}
-                          <strong className="text-slate-200">{dup.existingCompanyName}</strong> ({dup.existingRecordId})
+                          <strong className="text-neutral-200">{dup.existingCompanyName}</strong> ({dup.existingRecordId})
                         </span>
                         <div className="mt-0.5 text-[11px] text-amber-300">
                           {dup.matchReason}
@@ -544,7 +544,7 @@ export default function ImportPage() {
                               .value as DuplicateResolutionAction,
                           }))
                         }
-                        className="rounded border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-100"
+                        className="rounded border border-neutral-800 bg-neutral-950 px-2.5 py-1.5 text-xs font-medium text-white"
                       >
                         <option value="skip">Skip duplicate (keep existing)</option>
                         <option value="update_preserve_manual">
@@ -565,30 +565,30 @@ export default function ImportPage() {
                     </div>
 
                     {dup.diffs.length === 0 ? (
-                      <div className="mt-2 text-[11px] text-slate-500">
+                      <div className="mt-2 text-[11px] text-neutral-500">
                         Exact match with no differing fields (re-import is idempotent).
                       </div>
                     ) : (
                       <div className="mt-2 overflow-x-auto">
                         <table className="w-full text-left text-[11px]">
                           <thead>
-                            <tr className="border-b border-slate-800 text-slate-400">
+                            <tr className="border-b border-neutral-800 text-neutral-400">
                               <th className="py-1 pr-3">Field</th>
                               <th className="py-1 pr-3">Existing Value</th>
                               <th className="py-1 pr-3">Incoming Value</th>
                               <th className="py-1">Protection</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-800/80">
+                          <tbody className="divide-y divide-neutral-800">
                             {dup.diffs.map((d) => (
                               <tr key={d.field}>
-                                <td className="py-1 pr-3 font-mono text-slate-200">
+                                <td className="py-1 pr-3 font-mono text-neutral-200">
                                   {d.header}
                                 </td>
-                                <td className="py-1 pr-3 text-slate-400">
+                                <td className="py-1 pr-3 text-neutral-400">
                                   {d.existingValue || '—'}
                                 </td>
-                                <td className="py-1 pr-3 text-indigo-400">
+                                <td className="py-1 pr-3 text-neutral-300">
                                   {d.incomingValue || '—'}
                                 </td>
                                 <td className="py-1">
@@ -597,11 +597,11 @@ export default function ImportPage() {
                                       Manually edited
                                     </span>
                                   ) : d.isOutreachProtected ? (
-                                    <span className="rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-300">
+                                    <span className="rounded border border-neutral-800 bg-neutral-900 px-1.5 py-0.5 text-[10px] text-neutral-300">
                                       Outreach history
                                     </span>
                                   ) : (
-                                    <span className="text-slate-500">Updatable</span>
+                                    <span className="text-neutral-500">Updatable</span>
                                   )}
                                 </td>
                               </tr>
@@ -618,13 +618,13 @@ export default function ImportPage() {
 
           {/* New Valid Companies Preview Table */}
           {preview.validNewCompanies.length > 0 && (
-            <section className="rounded-lg border border-slate-800 bg-slate-900 p-4">
-              <h2 className="mb-2 text-sm font-semibold text-slate-100">
+            <section className="rounded-lg border border-neutral-800 bg-neutral-950 p-4">
+              <h2 className="mb-2 text-sm font-semibold text-white">
                 Valid New Companies Ready to Import ({preview.validNewCompanies.length})
               </h2>
               <div className="max-h-72 overflow-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-800 bg-slate-950/70 text-[11px] text-slate-400">
+                  <thead className="border-b border-neutral-800 bg-black text-[11px] text-neutral-400">
                     <tr>
                       <th className="px-2.5 py-2">Row</th>
                       <th className="px-2.5 py-2">Company</th>
@@ -634,25 +634,25 @@ export default function ImportPage() {
                       <th className="px-2.5 py-2">Classification Note</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800">
+                  <tbody className="divide-y divide-neutral-800">
                     {preview.validNewCompanies.map((row) => (
                       <tr key={row.rowNumber}>
-                        <td className="px-2.5 py-2 font-mono text-slate-400">
+                        <td className="px-2.5 py-2 font-mono text-neutral-400">
                           {row.rowNumber}
                         </td>
-                        <td className="px-2.5 py-2 font-medium text-slate-100">
+                        <td className="px-2.5 py-2 font-medium text-white">
                           {row.data.companyName}
                         </td>
                         <td className="px-2.5 py-2">
                           <CategoryBadge code={row.data.categoryCode || 'REVIEW_REQUIRED'} />
                         </td>
-                        <td className="px-2.5 py-2 text-slate-300">
+                        <td className="px-2.5 py-2 text-neutral-300">
                           {row.data.country || '—'} · {row.data.employeeBand || '—'}
                         </td>
-                        <td className="px-2.5 py-2 text-slate-300">
+                        <td className="px-2.5 py-2 text-neutral-300">
                           {row.data.websiteUrl || '—'}
                         </td>
-                        <td className="px-2.5 py-2 text-[11px] text-slate-400">
+                        <td className="px-2.5 py-2 text-[11px] text-neutral-400">
                           {row.data.classificationReason}
                         </td>
                       </tr>
@@ -664,8 +664,8 @@ export default function ImportPage() {
           )}
 
           {/* Explicit Confirm Button */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-900 p-4">
-            <div className="flex items-center gap-2 text-xs text-slate-300">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-neutral-800 bg-neutral-950 p-4">
+            <div className="flex items-center gap-2 text-xs text-neutral-300">
               <ShieldCheck className="h-4 w-4 text-emerald-400" />
               Nothing has been written to the database yet. Confirm below to commit this batch.
             </div>
@@ -673,7 +673,7 @@ export default function ImportPage() {
               type="button"
               disabled={committing || (preview.totalCompanyRows === 0 && preview.validActivities.length === 0)}
               onClick={handleConfirmImport}
-              className="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-md bg-white text-black font-semibold px-4 py-2 text-sm font-medium hover:bg-neutral-200 disabled:opacity-50"
             >
               <FileSpreadsheet className="h-4 w-4" />
               {committing ? 'Importing...' : 'Confirm & Import to Database'}
@@ -683,15 +683,15 @@ export default function ImportPage() {
       )}
 
       {/* Import Batch History */}
-      <section className="rounded-lg border border-slate-800 bg-slate-900 p-4">
-        <h2 className="mb-3 text-sm font-semibold text-slate-100">Import Batch History</h2>
+      <section className="rounded-lg border border-neutral-800 bg-neutral-950 p-4">
+        <h2 className="mb-3 text-sm font-semibold text-white">Import Batch History</h2>
         {batches.length === 0 ? (
-          <p className="text-xs text-slate-500">No import batches recorded yet.</p>
+          <p className="text-xs text-neutral-500">No import batches recorded yet.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-400">
+                <tr className="border-b border-neutral-800 text-neutral-400">
                   <th className="py-2 pr-4">Filename</th>
                   <th className="py-2 pr-4">Sheets</th>
                   <th className="py-2 pr-4">Rows</th>
@@ -703,20 +703,20 @@ export default function ImportPage() {
                   <th className="py-2">Timestamp</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800">
+              <tbody className="divide-y divide-neutral-800">
                 {batches.map((b) => (
                   <tr key={b.id}>
-                    <td className="py-2 pr-4 font-medium text-slate-100">{b.filename}</td>
-                    <td className="py-2 pr-4 font-mono text-[11px] text-slate-400">
+                    <td className="py-2 pr-4 font-medium text-white">{b.filename}</td>
+                    <td className="py-2 pr-4 font-mono text-[11px] text-neutral-400">
                       {[b.companiesSheet, b.activitiesSheet].filter(Boolean).join(', ') || '—'}
                     </td>
-                    <td className="py-2 pr-4 text-slate-300">{b.totalRows}</td>
+                    <td className="py-2 pr-4 text-neutral-300">{b.totalRows}</td>
                     <td className="py-2 pr-4 font-medium text-emerald-400">{b.importedCount}</td>
-                    <td className="py-2 pr-4 font-medium text-indigo-400">{b.updatedCount}</td>
-                    <td className="py-2 pr-4 text-slate-400">{b.skippedCount}</td>
+                    <td className="py-2 pr-4 font-medium text-neutral-300">{b.updatedCount}</td>
+                    <td className="py-2 pr-4 text-neutral-400">{b.skippedCount}</td>
                     <td className="py-2 pr-4 text-rose-400">{b.invalidCount}</td>
-                    <td className="py-2 pr-4 text-slate-300">{b.activitiesImportedCount}</td>
-                    <td className="py-2 text-slate-500">
+                    <td className="py-2 pr-4 text-neutral-300">{b.activitiesImportedCount}</td>
+                    <td className="py-2 text-neutral-500">
                       {new Date(b.createdAt).toLocaleString()}
                     </td>
                   </tr>

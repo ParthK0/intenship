@@ -4,7 +4,7 @@ import { AppShell } from '@/components/AppShell';
 
 export const metadata: Metadata = {
   title: 'Internship Company CRM',
-  description: 'Dark-mode internship company research, categorisation, and manual outreach tracker',
+  description: 'Solid black dark-mode internship company research, categorisation, and manual outreach tracker',
 };
 
 export default function RootLayout({
@@ -14,7 +14,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className="bg-slate-950 text-slate-100">
+      <body className="bg-black text-neutral-100">
         <AppShell>{children}</AppShell>
       </body>
     </html>
