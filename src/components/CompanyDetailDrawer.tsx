@@ -1130,9 +1130,17 @@ export function CompanyDetailDrawer({
 
             {/* Contact Strategy Helper & Claude Tailoring Tracking */}
             <section className="rounded-lg border border-neutral-800 bg-black/60 p-4">
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-neutral-400">
-                Contact Strategy & Claude Tailoring Tracking
-              </h3>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
+                  Contact Strategy & Claude Tailoring Tracking
+                </h3>
+                <Link
+                  href={`/playbook#${company.categoryCode === 'REVIEW_REQUIRED' ? 'categories' : company.categoryCode}`}
+                  className="text-[11px] font-medium text-neutral-300 hover:text-white hover:underline"
+                >
+                  Open Playbook →
+                </Link>
+              </div>
               {guidance && (
                 <div className="mb-3 rounded-md border border-neutral-800 bg-neutral-950 p-3 text-xs text-neutral-300">
                   <div className="font-medium text-white">

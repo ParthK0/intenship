@@ -17,6 +17,7 @@ import {
   Crosshair,
   BarChart3,
   CalendarPlus,
+  BookOpen,
 } from 'lucide-react';
 import { CATEGORY_DEFINITIONS } from '@/lib/constants';
 
@@ -106,6 +107,14 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           >
             <Upload className="h-4 w-4" />
             Excel Importer
+          </Link>
+          <Link
+            href="/playbook"
+            onClick={onNavigate}
+            className={navLinkClass(pathname === '/playbook')}
+          >
+            <BookOpen className="h-4 w-4" />
+            Outreach Playbook
           </Link>
         </nav>
 
