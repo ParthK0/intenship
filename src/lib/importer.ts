@@ -132,6 +132,8 @@ const INTERNSHIP_STATUS_ALIASES: Record<string, string> = {
   'unable to verify': 'Unclear / needs verification',
   'no relevant internship': 'No relevant role',
   'no matching role': 'No relevant role',
+  'company has other jobs but no relevant internship': 'No relevant role',
+  'has other jobs but no relevant internship': 'No relevant role',
 };
 
 const WORK_MODE_ALIASES: Record<string, string> = {

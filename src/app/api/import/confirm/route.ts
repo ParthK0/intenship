@@ -285,6 +285,30 @@ export async function POST(req: NextRequest) {
         if (action === 'add_job_opening') {
           const d = dup.incoming;
           if (d.internshipRoleTitle || d.jobUrl) {
+            const existingJobCount = await tx.jobOpening.count({
+              where: { companyId: existing.id },
+            });
+            if (existingJobCount === 0 && (existing.internshipRoleTitle || existing.jobUrl)) {
+              await tx.jobOpening.create({
+                data: {
+                  companyId: existing.id,
+                  roleTitle: existing.internshipRoleTitle || 'Primary Role',
+                  jobUrl: existing.jobUrl,
+                  jobLocation: existing.jobLocation,
+                  workMode: existing.workMode,
+                  indiaApplicantEligibility: existing.indiaApplicantEligibility,
+                  internshipStatus: existing.internshipStatus || 'Open',
+                  jobPostedDate: existing.jobPostedDate,
+                  applicationDeadline: existing.applicationDeadline,
+                  openingLastVerifiedDate: existing.openingLastVerifiedDate,
+                  openingSourceUrl: existing.openingSourceUrl,
+                  applicationStatus: 'Not applied',
+                  resumeVersion: existing.resumeVersion,
+                  pitchAngle: existing.pitchAngle,
+                  isPrimary: true,
+                },
+              });
+            }
             await tx.jobOpening.create({
               data: {
                 companyId: existing.id,
@@ -520,7 +544,7 @@ export async function POST(req: NextRequest) {
       });
 
       return finalizedBatch;
-    });
+    }, { maxWait: 10000, timeout: 25000 });
 
     return NextResponse.json({ batch: result });
   } catch (err) {

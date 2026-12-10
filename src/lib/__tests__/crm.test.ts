@@ -470,6 +470,13 @@ describe('Internship CRM Domain & Importer', () => {
         India_Applicant_Eligibility: 'India-based role',
       },
       {
+        Company_Name: 'Procol',
+        Website_URL: 'https://www.procol.ai/',
+        Category_Code: 'REVIEW_REQUIRED',
+        Internship_Status: 'Company has other jobs but no relevant internship',
+        India_Applicant_Eligibility: 'Not applicable',
+      },
+      {
         Company_Name: 'Bad Enum Co',
         Internship_Status: 'Completely random nonsense',
       },
@@ -480,13 +487,14 @@ describe('Internship CRM Domain & Importer', () => {
       existingActivityIds: new Set(),
     });
 
-    expect(prev.validNewCompanies.length).toBe(3);
+    expect(prev.validNewCompanies.length).toBe(4);
     expect(prev.validNewCompanies[0].data.internshipStatus).toBe('Open');
     expect(prev.validNewCompanies[0].data.indiaApplicantEligibility).toBe('Eligible');
     expect(prev.validNewCompanies[1].data.internshipStatus).toBe('No internship opening found');
     expect(prev.validNewCompanies[1].data.indiaApplicantEligibility).toBe('Eligible');
     expect(prev.validNewCompanies[2].data.internshipStatus).toBe('Unclear / needs verification');
     expect(prev.validNewCompanies[2].data.indiaApplicantEligibility).toBe('Eligible');
+    expect(prev.validNewCompanies[3].data.internshipStatus).toBe('No relevant role');
 
     expect(prev.invalidRows.length).toBe(1);
     expect(prev.invalidRows[0].identifier).toBe('Bad Enum Co');
