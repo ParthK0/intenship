@@ -25,6 +25,7 @@ import type { CompanyRecord, JobOpeningRecord, LinkHealthEntry } from '@/types/c
 import { DROPDOWNS, JOB_APPLICATION_STATUSES } from '@/lib/constants';
 import { getContactStrategyGuidance } from '@/lib/contactStrategy';
 import { buildClaudeContextBrief } from '@/lib/claudeBrief';
+import { buildMasterProspectingPrompt } from '@/lib/masterPrompt';
 import { getLocalDateString } from '@/lib/dates';
 import {
   CategoryBadge,
@@ -69,6 +70,7 @@ export function CompanyDetailDrawer({
   const [saving, setSaving] = useState(false);
   const [checkingLinks, setCheckingLinks] = useState(false);
   const [copiedClaude, setCopiedClaude] = useState(false);
+  const [copiedDeepPrompt, setCopiedDeepPrompt] = useState(false);
   const [selectedBriefJobId, setSelectedBriefJobId] = useState<string>('');
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -268,6 +270,16 @@ export function CompanyDetailDrawer({
     setCopiedClaude(true);
     setFeedback('Copied structured Claude tailoring brief to clipboard.');
     setTimeout(() => setCopiedClaude(false), 2500);
+  }
+
+  async function handleCopyDeepResearchPrompt() {
+    if (!company) return;
+    const companySpec = `${company.companyName} | Website: ${company.websiteUrl || 'TBD'} | Category: ${company.categoryCode} | Country: ${company.country || 'TBD'}${company.internshipRoleTitle ? ` | Role: ${company.internshipRoleTitle}` : ''}`;
+    const fullPrompt = buildMasterProspectingPrompt(companySpec);
+    await navigator.clipboard.writeText(fullPrompt);
+    setCopiedDeepPrompt(true);
+    setFeedback(`Copied Master Research Prompt for ${company.companyName}.`);
+    setTimeout(() => setCopiedDeepPrompt(false), 2500);
   }
 
   async function handleCheckLinks() {
@@ -489,6 +501,14 @@ export function CompanyDetailDrawer({
                 >
                   {copiedClaude ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
                   {copiedClaude ? 'Copied Brief for Claude' : 'Copy Brief for Claude'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyDeepResearchPrompt}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-neutral-800 bg-neutral-950 px-3 py-1.5 text-xs font-medium text-neutral-200 hover:bg-neutral-800"
+                >
+                  {copiedDeepPrompt ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedDeepPrompt ? 'Copied Deep Research Prompt' : 'Copy Deep Research Prompt'}
                 </button>
               </div>
               <button

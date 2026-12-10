@@ -16,6 +16,10 @@ import { buildClaudeContextBrief } from '../claudeBrief';
 import { buildIcsCalendar } from '../ics';
 import { classifyHttpStatus, isBlockedPrivateHost } from '../linkHealth';
 import { buildChatGptResearchPrompt } from '../chatgptPrompt';
+import {
+  MASTER_PROSPECTING_PROMPT,
+  buildMasterProspectingPrompt,
+} from '../masterPrompt';
 import { COMPANIES_IMPORT_HEADERS } from '../constants';
 import type { CompanyRecord, JobOpeningRecord } from '@/types/crm';
 import type { JobOpening } from '@prisma/client';
@@ -498,6 +502,16 @@ describe('Internship CRM Domain & Importer', () => {
 
     expect(prev.invalidRows.length).toBe(1);
     expect(prev.invalidRows[0].identifier).toBe('Bad Enum Co');
+  });
+
+  it('Master Prospecting Prompt includes all sections and appends optional company list', () => {
+    expect(MASTER_PROSPECTING_PROMPT).toContain('MASTER PROMPT: Company Intelligence & Internship Outreach Prospecting');
+    expect(MASTER_PROSPECTING_PROMPT).toContain('Galgotias University');
+    expect(MASTER_PROSPECTING_PROMPT).toContain('## 10. RESEARCH QUALITY RULES');
+
+    expect(buildMasterProspectingPrompt('')).toBe(MASTER_PROSPECTING_PROMPT);
+    const withCompanies = buildMasterProspectingPrompt('Supabase, Nected');
+    expect(withCompanies).toContain('## PROVIDED COMPANY LIST\nSupabase, Nected');
   });
 });
 
